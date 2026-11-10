@@ -37,12 +37,12 @@ class InstagramDownloader {
 
             if (!url) {
                 await helpers.reactError(sock, msg);
-                return helpers.replyWithTyping(sock, msg, '❌ Format: /ig [link instagram]\n\n💡 Contoh:\n/ig https://www.instagram.com/p/xxxxx');
+                return helpers.replyWithTyping(sock, msg, 'Format: /ig [link instagram]\n\nContoh:\n/ig https://www.instagram.com/p/xxxxx');
             }
 
             if (!this.isValidInstagramURL(url)) {
                 await helpers.reactError(sock, msg);
-                return helpers.replyWithTyping(sock, msg, '❌ Link Instagram tidak valid!');
+                return helpers.replyWithTyping(sock, msg, 'Link Instagram tidak valid.');
             }
 
             logger.info(`Downloading from: ${url}`);
@@ -93,7 +93,7 @@ class InstagramDownloader {
         } catch (error) {
             logger.error('Error:', error.message);
             await helpers.reactError(sock, msg);
-            await helpers.replyWithTyping(sock, msg, '❌ Gagal mendownload dari Instagram!\n\n💡 Pastikan post publik dan link benar. Post yang butuh login bisa memakai cookies (IG_COOKIES).');
+            await helpers.replyWithTyping(sock, msg, 'Gagal mendownload dari Instagram.\n\nPastikan post publik dan link benar. Post yang butuh login bisa memakai cookies (IG_COOKIES).');
         } finally {
             this.cleanupTempFiles(tempFiles);
         }

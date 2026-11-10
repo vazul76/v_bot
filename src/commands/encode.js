@@ -75,7 +75,7 @@ const FORMAT_ALIASES = {
     htmlentity: 'html'
 };
 
-const USAGE = `📖 *Format yang tersedia:*
+const USAGE = `*Format yang tersedia:*
 
 | Format | Alias |
 |--------|-------|
@@ -86,14 +86,14 @@ const USAGE = `📖 *Format yang tersedia:*
 | \`rot13\` | \`r13\` |
 | \`html\` | \`entity\` |
 
-💡 *Contoh:*
+*Contoh:*
 \`/encode base64 Hello World!\`
 \`/decode hex 48656c6c6f\`
 \`/encode url https://example.com/path?a=1&b=2\`
 \`/decode b64 SGVsbG8h\`
 \`/encode rot13 Hello\`
 
-📌 *Tips:* Bisa reply pesan teks lalu ketik hanya \`/encode base64\` tanpa teks.
+*Tips:* Bisa reply pesan teks lalu ketik hanya \`/encode base64\` tanpa teks.
 Cek help kapanpun dengan \`/encode -h\``;
 
 class EncodeCommand {
@@ -171,8 +171,8 @@ class EncodeCommand {
                     await helpers.reactError(sock, msg);
                     return helpers.replyWithTyping(sock, msg,
                         !formatRaw
-                            ? `❌ Tidak ada format yang ditentukan!\n\n${USAGE}`
-                            : `❌ Format tidak dikenal: \`${formatRaw}\`\n\n${USAGE}`
+                            ? `Tidak ada format yang ditentukan.\n\n${USAGE}`
+                            : `Format tidak dikenal: \`${formatRaw}\`\n\n${USAGE}`
                     );
                 }
             }
@@ -180,13 +180,13 @@ class EncodeCommand {
             if (!text) {
                 await helpers.reactError(sock, msg);
                 return helpers.replyWithTyping(sock, msg,
-                    `❌ Tidak ada teks yang di-${mode}!\n\n${USAGE}`
+                    `Tidak ada teks yang di-${mode}.\n\n${USAGE}`
                 );
             }
 
             if (text.length > 2000) {
                 await helpers.reactError(sock, msg);
-                return helpers.replyWithTyping(sock, msg, '❌ Teks terlalu panjang! Maksimal 2000 karakter.');
+                return helpers.replyWithTyping(sock, msg, 'Teks terlalu panjang. Maksimal 2000 karakter.');
             }
 
             await helpers.reactProcessing(sock, msg);
@@ -196,7 +196,7 @@ class EncodeCommand {
                 result = formatter[mode](text);
             } catch (convErr) {
                 await helpers.reactError(sock, msg);
-                return helpers.replyWithTyping(sock, msg, `❌ Gagal ${mode}: ${convErr.message}`);
+                return helpers.replyWithTyping(sock, msg, `Gagal ${mode}: ${convErr.message}`);
             }
 
             const truncResult = result.length > 1800 ? result.substring(0, 1800) + '\n_(dipotong, terlalu panjang)_' : result;
@@ -216,7 +216,7 @@ class EncodeCommand {
         } catch (error) {
             logger.error(`Error in /${mode}:`, error);
             await helpers.reactError(sock, msg);
-            await helpers.replyWithTyping(sock, msg, `❌ Terjadi kesalahan saat ${mode}. Coba lagi.`);
+            await helpers.replyWithTyping(sock, msg, `Terjadi kesalahan saat ${mode}. Coba lagi.`);
         }
     }
 

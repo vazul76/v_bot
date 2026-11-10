@@ -62,7 +62,7 @@ class NewsUINCommand {
         } catch (error) {
             logger.error('Error in newsuin command:', error.message);
             await helpers.reactError(sock, msg);
-            return helpers.replyWithTyping(sock, msg, '❌ Gagal menampilkan berita!\n\nError: ' + error.message);
+            return helpers.replyWithTyping(sock, msg, 'Gagal menampilkan berita.\n\nError: ' + error.message);
         }
     }
 }

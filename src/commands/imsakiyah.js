@@ -27,7 +27,7 @@ class ImsakiyahCommand {
 
             if (response.data.code !== 200) {
                 await helpers.reactError(sock, msg);
-                return helpers.replyWithTyping(sock, msg, '❌ Gagal mengambil data jadwal imsakiyah.');
+                return helpers.replyWithTyping(sock, msg, 'Gagal mengambil data jadwal imsakiyah.');
             }
 
             const data = response.data.data;
@@ -46,8 +46,8 @@ class ImsakiyahCommand {
             if (currentRamadhanDay < 1 || currentRamadhanDay > 30) {
                 await helpers.reactError(sock, msg);
                 return helpers.replyWithTyping(sock, msg, 
-                    `⚠️ Hari ini bukan periode Ramadan.\n` +
-                    `📅 Ramadan 1447H dimulai: 19 Februari 2026`);
+                    `Hari ini bukan periode Ramadan.\n` +
+                    `Ramadan 1447H dimulai: 19 Februari 2026`);
             }
 
             // Get current day's schedule
@@ -55,7 +55,7 @@ class ImsakiyahCommand {
 
             if (!todaySchedule) {
                 await helpers.reactError(sock, msg);
-                return helpers.replyWithTyping(sock, msg, '❌ Data jadwal tidak ditemukan.');
+                return helpers.replyWithTyping(sock, msg, 'Data jadwal tidak ditemukan.');
             }
 
             // Format the response
@@ -83,7 +83,7 @@ class ImsakiyahCommand {
         } catch (error) {
             logger.error('Imsakiyah error:', error.message);
             await helpers.reactError(sock, msg);
-            await helpers.replyWithTyping(sock, msg, `❌ Error: ${error.message}`);
+            await helpers.replyWithTyping(sock, msg, `Error: ${error.message}`);
         }
     }
 }

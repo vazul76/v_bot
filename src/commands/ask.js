@@ -150,7 +150,8 @@ Aturan:
 - Jangan pernah memilih command admin/privat.
 - Untuk link, salin URL persis dari pesan user (jangan diubah).
 - Isi "args" hanya dengan argumen yang dibutuhkan command (link/teks/tempat/format).
-- Jika tidak ada yang cocok atau ragu, pakai command null dan confidence rendah.`;
+- Jika tidak ada yang cocok atau ragu, pakai command null dan confidence rendah.
+- Jangan gunakan emoji.`;
 
         const completion = await this.createCompletionWithFallback({
             messages: [
@@ -193,7 +194,8 @@ Aturan:
 - Sebutkan command yang relevan beserta contoh pemakaiannya.
 - Jangan mengarang command di luar daftar.
 - Jika fitur tidak ada di daftar, katakan belum tersedia.
-- Jangan menampilkan seluruh menu; cukup command yang relevan dengan pertanyaan.`;
+- Jangan menampilkan seluruh menu; cukup command yang relevan dengan pertanyaan.
+- Jangan gunakan emoji.`;
 
         const completion = await this.createCompletionWithFallback({
             messages: [
@@ -218,7 +220,7 @@ Aturan:
             } = options;
 
             if (!config.geminiApiKey && !config.groqApiKey) {
-                return helpers.replyWithTyping(sock, msg, '❌ API AI belum dikonfigurasi (GEMINI_API_KEY / GROQ_API_KEY).');
+                return helpers.replyWithTyping(sock, msg, 'API AI belum dikonfigurasi (GEMINI_API_KEY / GROQ_API_KEY).');
             }
 
             let finalPrompt = (promptText || '').trim();
@@ -234,7 +236,7 @@ Aturan:
             }
 
             if (!finalPrompt) {
-                return helpers.replyWithTyping(sock, msg, '❌ Tulis pertanyaan dulu ya.');
+                return helpers.replyWithTyping(sock, msg, 'Tulis pertanyaan dulu ya.');
             }
 
             if (includeQuotedContext) {
@@ -251,14 +253,14 @@ Aturan:
             }
 
             if (finalPrompt.length > 3000) {
-                return helpers.replyWithTyping(sock, msg, '❌ Pertanyaan terlalu panjang! (Maks 3000 karakter)');
+                return helpers.replyWithTyping(sock, msg, 'Pertanyaan terlalu panjang. Maksimal 3000 karakter.');
             }
 
             if (showReactions) {
                 await helpers.reactProcessing(sock, msg);
             }
 
-            const baseSystem = 'Jawab langsung isi jawaban tanpa pembuka, tanpa label, dan tanpa metadata.';
+            const baseSystem = 'Jawab langsung isi jawaban tanpa pembuka, tanpa label, tanpa metadata, dan tanpa emoji.';
             const systemContent = catalogText
                 ? `${baseSystem}\n\nJika user bertanya tentang fitur atau command bot, gunakan daftar command berikut. Sebutkan hanya command yang relevan, jangan mengarang command di luar daftar, dan jangan pernah menjalankan command.\n\nDaftar command:\n${catalogText}`
                 : baseSystem;
@@ -281,7 +283,7 @@ Aturan:
             const answer = completion.choices?.[0]?.message?.content?.trim();
 
             if (!answer) {
-                return helpers.replyWithTyping(sock, msg, '❌ AI tidak memberikan jawaban. Coba lagi.');
+                return helpers.replyWithTyping(sock, msg, 'AI tidak memberikan jawaban. Coba lagi.');
             }
 
             await helpers.replyWithTyping(sock, msg, answer);
@@ -290,7 +292,7 @@ Aturan:
             }
         } catch (error) {
             logger.error('Error in processAndReply:', error.message);
-            await helpers.replyWithTyping(sock, msg, '❌ Gagal memproses pertanyaan ke AI.');
+            await helpers.replyWithTyping(sock, msg, 'Gagal memproses pertanyaan ke AI.');
         }
     }
 

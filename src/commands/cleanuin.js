@@ -31,7 +31,7 @@ class CleanUINCommand {
         } catch (error) {
             logger.error('Error in cleanuin command:', error.message);
             await helpers.reactError(sock, msg);
-            return helpers.replyWithTyping(sock, msg, '❌ Gagal membersihkan database!\n\nError: ' + error.message);
+            return helpers.replyWithTyping(sock, msg, 'Gagal membersihkan database.\n\nError: ' + error.message);
         }
     }
 
@@ -72,13 +72,13 @@ class CleanUINCommand {
                 ? (fs.statSync(seenFile).size / 1024).toFixed(2)
                 : '0';
 
-            let message = '*🗑️  DATABASE UIN NEWS DIBERSIHKAN!*\n\n';
-            message += `📊 *Statistik Cleanup:*\n`;
+            let message = '*DATABASE UIN NEWS DIBERSIHKAN*\n\n';
+            message += `*Statistik Cleanup:*\n`;
             message += `Total Records: ${totalRecords}\n`;
             message += `Deleted: ${deletedRecords}\n`;
             message += `Remaining: ${totalRecords - deletedRecords}\n`;
             message += `File Size: ${fileSize} KB\n\n`;
-            message += '✅ Database sudah siap untuk update berita baru!';
+            message += 'Database sudah siap untuk update berita baru.';
 
             logger.success(`Cleanup completed: ${deletedRecords} records deleted`);
             return message;

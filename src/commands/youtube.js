@@ -49,13 +49,13 @@ class YouTubeDownloader {
             if (!url) {
                 logger.warn('URL tidak ditemukan');
                 await helpers.reactError(sock, msg);
-                return helpers.replyWithTyping(sock, msg, '❌ Format: /ytmp3 [link youtube]\n\n💡 Contoh:\n/ytmp3 https://www.youtube.com/watch?v=xxxxx\n\nAtau reply pesan yang ada link YouTube dengan /ytmp3');
+                return helpers.replyWithTyping(sock, msg, 'Format: /ytmp3 [link youtube]\n\nContoh:\n/ytmp3 https://www.youtube.com/watch?v=xxxxx\n\nAtau reply pesan yang ada link YouTube dengan /ytmp3');
             }
 
             if (!this.isValidYouTubeURL(url)) {
                 logger.warn('URL YouTube tidak valid');
                 await helpers.reactError(sock, msg);
-                return helpers.replyWithTyping(sock, msg, '❌ Link YouTube tidak valid!\n\n✅ Gunakan link dari youtube.com atau youtu.be');
+                return helpers.replyWithTyping(sock, msg, 'Link YouTube tidak valid.\n\nGunakan link dari youtube.com atau youtu.be.');
             }
 
             logger.info(`Downloading audio from: ${url}`);
@@ -95,7 +95,7 @@ class YouTubeDownloader {
             if (stats.size > this.maxAudioSize) {
                 logger.warn('File terlalu besar');
                 await helpers.reactError(sock, msg);
-                return helpers.replyWithTyping(sock, msg, `❌ Audio terlalu besar!  (${(stats.size / 1024 / 1024).toFixed(2)}MB)\n\n⚠️ Limit:  16MB untuk audio`);
+                return helpers.replyWithTyping(sock, msg, `Audio terlalu besar (${(stats.size / 1024 / 1024).toFixed(2)}MB).\n\nLimit: 16MB untuk audio.`);
             }
 
             const audioBuffer = fs.readFileSync(tempFilePath);
@@ -114,11 +114,11 @@ class YouTubeDownloader {
             await helpers.reactError(sock, msg);
 
             if (error.message.includes('Video unavailable')) {
-                await helpers.replyWithTyping(sock, msg, '❌ Video tidak tersedia atau sudah dihapus! ');
+                await helpers.replyWithTyping(sock, msg, 'Video tidak tersedia atau sudah dihapus.');
             } else if (error.message.includes('Private video')) {
-                await helpers.replyWithTyping(sock, msg, '❌ Video ini bersifat private!');
+                await helpers.replyWithTyping(sock, msg, 'Video ini bersifat private.');
             } else {
-                await helpers.replyWithTyping(sock, msg, '❌ Gagal mendownload audio!\n\n💡 Pastikan link valid dan video tersedia.');
+                await helpers.replyWithTyping(sock, msg, 'Gagal mendownload audio.\n\nPastikan link valid dan video tersedia.');
             }
         } finally {
             this.cleanupTempFiles([tempFilePath]);
@@ -129,7 +129,7 @@ class YouTubeDownloader {
         let tempFilePath = null;
 
         try {
-            logger.info('Memproses command .yt');
+            logger.info('Memproses command /yt');
             await helpers.reactCommandReceived(sock, msg);
 
             const url = await this.extractURL(messageBody, msg);
@@ -137,13 +137,13 @@ class YouTubeDownloader {
             if (!url) {
                 logger.warn('URL tidak ditemukan');
                 await helpers.reactError(sock, msg);
-                return helpers.replyWithTyping(sock, msg, '❌ Format: /yt [link youtube]\n\n💡 Contoh:\n/yt https://www.youtube.com/watch?v=xxxxx\n\nAtau reply pesan yang ada link YouTube dengan /yt');
+                return helpers.replyWithTyping(sock, msg, 'Format: /yt [link youtube]\n\nContoh:\n/yt https://www.youtube.com/watch?v=xxxxx\n\nAtau reply pesan yang ada link YouTube dengan /yt');
             }
 
             if (!this.isValidYouTubeURL(url)) {
                 logger.warn('URL tidak valid');
                 await helpers.reactError(sock, msg);
-                return helpers.replyWithTyping(sock, msg, '❌ Link YouTube tidak valid!\n\n✅ Gunakan link dari youtube.com atau youtu.be');
+                return helpers.replyWithTyping(sock, msg, 'Link YouTube tidak valid.\n\nGunakan link dari youtube.com atau youtu.be.');
             }
 
             logger.info(`Downloading video from: ${url}`);
@@ -177,7 +177,7 @@ class YouTubeDownloader {
             if (stats.size > this.maxVideoSize) {
                 logger.warn('File terlalu besar');
                 await helpers.reactError(sock, msg);
-                return helpers.replyWithTyping(sock, msg, `❌ Video terlalu besar! (${(stats.size / 1024 / 1024).toFixed(2)}MB)\n\n⚠️ Limit: 100MB\n\n💡 Coba video lebih pendek atau gunakan /ytmp3`);
+                return helpers.replyWithTyping(sock, msg, `Video terlalu besar (${(stats.size / 1024 / 1024).toFixed(2)}MB).\n\nLimit: 100MB.\n\nCoba video lebih pendek atau gunakan /ytmp3.`);
             }
 
             const videoBuffer = fs.readFileSync(tempFilePath);
@@ -195,11 +195,11 @@ class YouTubeDownloader {
             await helpers.reactError(sock, msg);
 
             if (error.message.includes('Video unavailable')) {
-                await helpers.replyWithTyping(sock, msg, '❌ Video tidak tersedia atau sudah dihapus!');
+                await helpers.replyWithTyping(sock, msg, 'Video tidak tersedia atau sudah dihapus.');
             } else if (error.message.includes('Private video')) {
-                await helpers.replyWithTyping(sock, msg, '❌ Video ini bersifat private!');
+                await helpers.replyWithTyping(sock, msg, 'Video ini bersifat private.');
             } else {
-                await helpers.replyWithTyping(sock, msg, '❌ Gagal mendownload video!\n\n💡 Pastikan link valid dan video tersedia.');
+                await helpers.replyWithTyping(sock, msg, 'Gagal mendownload video.\n\nPastikan link valid dan video tersedia.');
             }
         } finally {
             this.cleanupTempFiles([tempFilePath]);

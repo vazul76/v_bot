@@ -49,7 +49,7 @@ class PriceCommand {
         } catch (error) {
             logger.error('Error in /price:', error);
             await helpers.reactError(sock, msg);
-            await helpers.replyWithTyping(sock, msg, '❌ Gagal mengambil harga. Coba lagi nanti.');
+            await helpers.replyWithTyping(sock, msg, 'Gagal mengambil harga. Coba lagi nanti.');
         }
     }
 

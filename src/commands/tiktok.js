@@ -41,17 +41,17 @@ class TikTokDownloader {
 
             if (!url) {
                 await helpers.reactError(sock, msg);
-                return helpers.replyWithTyping(sock, msg, '❌ Format: /tiktok [link] atau /tt [link]\n\n💡 Contoh:\n/tt https://vt.tiktok.com/xxxxx');
+                return helpers.replyWithTyping(sock, msg, 'Format: /tiktok [link] atau /tt [link]\n\nContoh:\n/tt https://vt.tiktok.com/xxxxx');
             }
 
             if (!this.isValidTikTokURL(url)) {
                 await helpers.reactError(sock, msg);
-                return helpers.replyWithTyping(sock, msg, '❌ Link TikTok tidak valid! ');
+                return helpers.replyWithTyping(sock, msg, 'Link TikTok tidak valid.');
             }
 
             if (this.isPhotoPost(url)) {
                 await helpers.reactError(sock, msg);
-                return helpers.replyWithTyping(sock, msg, '❌ Post foto/slideshow TikTok belum didukung!\n\n💡 Saat ini hanya video TikTok yang bisa diunduh.');
+                return helpers.replyWithTyping(sock, msg, 'Post foto/slideshow TikTok belum didukung.\n\nSaat ini hanya video TikTok yang bisa diunduh.');
             }
 
             const targetUrl = this.normalizeUrl(url);
@@ -99,7 +99,7 @@ class TikTokDownloader {
         } catch (error) {
             logger.error('Error:', error.message);
             await helpers.reactError(sock, msg);
-            await helpers.replyWithTyping(sock, msg, '❌ Gagal mendownload dari TikTok!\n\n💡 Pastikan link valid, video publik, dan belum dihapus.');
+            await helpers.replyWithTyping(sock, msg, 'Gagal mendownload dari TikTok.\n\nPastikan link valid, video publik, dan belum dihapus.');
         } finally {
             this.cleanupTempFiles(tempFiles);
         }

@@ -93,7 +93,7 @@ class NewsFSTCommand {
         } catch (error) {
             logger.error('Error in newsfst command:', error.message);
             await helpers.reactError(sock, msg);
-            return helpers.replyWithTyping(sock, msg, '❌ Gagal menampilkan pengumuman FST!\n\nError: ' + error.message);
+            return helpers.replyWithTyping(sock, msg, 'Gagal menampilkan pengumuman FST.\n\nError: ' + error.message);
         }
     }
 }

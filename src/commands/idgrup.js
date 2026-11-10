@@ -39,7 +39,7 @@ class IdGrupCommand {
         } catch (error) {
             logger.error('Error in idgrup command:', error.message);
             await helpers.reactError(sock, msg);
-            return helpers.replyWithTyping(sock, msg, '❌ Gagal mengambil daftar ID grup!\n\nError: ' + error.message);
+            return helpers.replyWithTyping(sock, msg, 'Gagal mengambil daftar ID grup.\n\nError: ' + error.message);
         }
     }
 }

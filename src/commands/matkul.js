@@ -94,10 +94,10 @@ class MatkulCommand {
             if (args.length < 4) {
                 await helpers.reactError(sock, msg);
                 return helpers.replyWithTyping(sock, msg,
-                    '❌ Format salah!\n\n' +
-                    '📝 Gunakan:\n' +
+                    'Format salah.\n\n' +
+                    'Gunakan:\n' +
                     '/addmatkul "Nama Matkul" "Hari" "Jam" "Tempat"\n\n' +
-                    '💡 Contoh:\n' +
+                    'Contoh:\n' +
                     '/addmatkul "Algoritma Pemrograman" "Senin" "07.00-08.45" "Ruang 101"'
                 );
             }
@@ -111,7 +111,7 @@ class MatkulCommand {
             if (!/^\d{2}\.\d{2}-\d{2}\.\d{2}$/.test(jam)) {
                 await helpers.reactError(sock, msg);
                 return helpers.replyWithTyping(sock, msg,
-                    '❌ Format jam salah!\n\n' +
+                    'Format jam salah.\n\n' +
                     'Gunakan format: HH.MM-HH.MM\n\n' +
                     'Contoh: 07.00-08.45'
                 );
@@ -121,7 +121,7 @@ class MatkulCommand {
             if (!hariValid.includes(hari)) {
                 await helpers.reactError(sock, msg);
                 return helpers.replyWithTyping(sock, msg,
-                    '❌ Hari tidak valid!\n\n' +
+                    'Hari tidak valid.\n\n' +
                     'Hari yang valid:\n' +
                     'Senin, Selasa, Rabu, Kamis, Jumat, Sabtu, Minggu'
                 );
@@ -139,7 +139,7 @@ class MatkulCommand {
             this.saveMatkul(matkulList);
 
             await helpers.reactSuccess(sock, msg);
-            const responseText = `✅ Matkul berhasil ditambahkan!\n\n` +
+            const responseText = `Matkul berhasil ditambahkan.\n\n` +
                 `Nama Matkul: ${nama}\n` +
                 `Hari: ${hari}\n` +
                 `Jam: ${jam}\n` +
@@ -151,7 +151,7 @@ class MatkulCommand {
         } catch (error) {
             logger.error('Error in addMatkul:', error);
             await helpers.reactError(sock, msg);
-            await helpers.replyWithTyping(sock, msg, '❌ Terjadi kesalahan saat menambah matkul');
+            await helpers.replyWithTyping(sock, msg, 'Terjadi kesalahan saat menambah matkul.');
         }
     }
 
@@ -165,7 +165,7 @@ class MatkulCommand {
             if (matkulList.length === 0) {
                 await helpers.reactSuccess(sock, msg);
                 return helpers.replyWithTyping(sock, msg,
-                    '📭 Belum ada jadwal matkul.\n\n' +
+                    'Belum ada jadwal matkul.\n\n' +
                     'Gunakan /addmatkul untuk menambah jadwal.'
                 );
             }
@@ -191,7 +191,7 @@ class MatkulCommand {
         } catch (error) {
             logger.error('Error in listMatkul:', error);
             await helpers.reactError(sock, msg);
-            await helpers.replyWithTyping(sock, msg, '❌ Terjadi kesalahan saat menampilkan daftar matkul');
+            await helpers.replyWithTyping(sock, msg, 'Terjadi kesalahan saat menampilkan daftar matkul.');
         }
     }
 
@@ -206,7 +206,7 @@ class MatkulCommand {
             if (!match || !match[1]) {
                 await helpers.reactError(sock, msg);
                 return helpers.replyWithTyping(sock, msg,
-                    '❌ Format salah!\n\n' +
+                    'Format salah.\n\n' +
                     'Gunakan: /deletematkul [nomor]\n\n' +
                     'Contoh: /deletematkul 1'
                 );
@@ -221,8 +221,8 @@ class MatkulCommand {
             if (displayIndex < 0 || displayIndex >= matkulList.length) {
                 await helpers.reactError(sock, msg);
                 return helpers.replyWithTyping(sock, msg,
-                    `❌ Nomor matkul tidak valid!\n\n` +
-                    `📊 Tersedia 1-${matkulList.length}`
+                    `Nomor matkul tidak valid.\n\n` +
+                    `Tersedia 1-${matkulList.length}`
                 );
             }
 
@@ -234,7 +234,7 @@ class MatkulCommand {
             this.saveMatkul(matkulList);
 
             await helpers.reactSuccess(sock, msg);
-            const responseText = `✅ Matkul berhasil dihapus!\n\n` +
+            const responseText = `Matkul berhasil dihapus.\n\n` +
                 `${deletedMatkul.nama}`;
             
             await helpers.replyWithTyping(sock, msg, responseText);
@@ -243,7 +243,7 @@ class MatkulCommand {
         } catch (error) {
             logger.error('Error in deleteMatkul:', error);
             await helpers.reactError(sock, msg);
-            await helpers.replyWithTyping(sock, msg, '❌ Terjadi kesalahan saat menghapus matkul');
+            await helpers.replyWithTyping(sock, msg, 'Terjadi kesalahan saat menghapus matkul.');
         }
     }
 
@@ -266,7 +266,7 @@ class MatkulCommand {
             this.saveMatkul([]);
 
             await helpers.reactSuccess(sock, msg);
-            const responseText = `✅ Semua matkul berhasil dihapus!\n\n` +
+            const responseText = `Semua matkul berhasil dihapus.\n\n` +
                 `Total: ${count} matkul dihapus`;
             
             await helpers.replyWithTyping(sock, msg, responseText);
@@ -275,7 +275,7 @@ class MatkulCommand {
         } catch (error) {
             logger.error('Error in deleteAllMatkul:', error);
             await helpers.reactError(sock, msg);
-            await helpers.replyWithTyping(sock, msg, '❌ Terjadi kesalahan saat menghapus semua matkul');
+            await helpers.replyWithTyping(sock, msg, 'Terjadi kesalahan saat menghapus semua matkul.');
         }
     }
 
@@ -284,25 +284,24 @@ class MatkulCommand {
             logger.info('Processing /matkul command');
             await helpers.reactCommandReceived(sock, msg);
 
-            const helpText = `*📚 BANTUAN COMMAND MATKUL*\n\n` +
-                `*1. /addmatkul* 🔒 "Nama Matkul" "Hari" "Jam" "Tempat"\n` +
-                `    Menambah jadwal matkul baru (admin)\n` +
+            const helpText = `*BANTUAN COMMAND MATKUL*\n\n` +
+                `*1. /addmatkul* (admin)\n` +
+                `    Menambah jadwal matkul baru\n` +
+                `    Format: /addmatkul "Nama Matkul" "Hari" "Jam" "Tempat"\n` +
                 `    Contoh: /addmatkul "Algoritma" "Senin" "07.00-08.45" "Ruang 101"\n\n` +
-                
+
                 `*2. /listmatkul*\n` +
                 `    Menampilkan daftar semua matkul\n\n` +
-                
-                `*3. /deletematkul* 🔒 [nomor]\n` +
-                `    Menghapus matkul berdasarkan nomor (admin)\n` +
+
+                `*3. /deletematkul* (admin)\n` +
+                `    Menghapus matkul berdasarkan nomor\n` +
                 `    Contoh: /deletematkul 1\n\n` +
-                
-                `*4. /deleteallmatkul* 🔒\n` +
-                `    Menghapus semua jadwal matkul (admin)\n\n` +
-                
+
+                `*4. /deleteallmatkul* (admin)\n` +
+                `    Menghapus semua jadwal matkul\n\n` +
+
                 `*5. /matkul*\n` +
-                `    Menampilkan bantuan ini\n\n` +
-                
-                `_🔒 = hanya admin_`;
+                `    Menampilkan bantuan ini`;
 
             await helpers.reactSuccess(sock, msg);
             await helpers.replyWithTyping(sock, msg, helpText);
@@ -310,7 +309,7 @@ class MatkulCommand {
         } catch (error) {
             logger.error('Error in showHelp:', error);
             await helpers.reactError(sock, msg);
-            await helpers.replyWithTyping(sock, msg, '❌ Terjadi kesalahan');
+            await helpers.replyWithTyping(sock, msg, 'Terjadi kesalahan.');
         }
     }
 

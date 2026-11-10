@@ -35,12 +35,12 @@ class ThreadsDownloader {
 
             if (!url) {
                 await helpers.reactError(sock, msg);
-                return helpers.replyWithTyping(sock, msg, '❌ Format: /th [link threads]\n\n💡 Contoh:\n/th https://www.threads.com/@user/post/xxxxx');
+                return helpers.replyWithTyping(sock, msg, 'Format: /th [link threads]\n\nContoh:\n/th https://www.threads.com/@user/post/xxxxx');
             }
 
             if (!this.isValidThreadsURL(url)) {
                 await helpers.reactError(sock, msg);
-                return helpers.replyWithTyping(sock, msg, '❌ Link Threads tidak valid!');
+                return helpers.replyWithTyping(sock, msg, 'Link Threads tidak valid.');
             }
 
             logger.info(`Downloading from: ${url}`);
@@ -52,14 +52,14 @@ class ThreadsDownloader {
 
             if (this.isUnavailablePage(finalUrl)) {
                 await helpers.reactError(sock, msg);
-                return helpers.replyWithTyping(sock, msg, '❌ Post Threads tidak ditemukan atau sudah dihapus.');
+                return helpers.replyWithTyping(sock, msg, 'Post Threads tidak ditemukan atau sudah dihapus.');
             }
 
             const items = this.parseMediaFromHtml(html, code);
 
             if (!items.length) {
                 await helpers.reactError(sock, msg);
-                return helpers.replyWithTyping(sock, msg, '❌ Post Threads tidak berisi gambar/video, atau post bersifat privat!');
+                return helpers.replyWithTyping(sock, msg, 'Post Threads tidak berisi gambar/video, atau post bersifat privat.');
             }
 
             logger.info(`Ditemukan ${items.length} media`);
@@ -104,7 +104,7 @@ class ThreadsDownloader {
         } catch (error) {
             logger.error('Error:', error.message);
             await helpers.reactError(sock, msg);
-            await helpers.replyWithTyping(sock, msg, '❌ Gagal mendownload dari Threads!\n\n💡 Pastikan link benar, post publik, dan media belum kedaluwarsa.');
+            await helpers.replyWithTyping(sock, msg, 'Gagal mendownload dari Threads.\n\nPastikan link benar, post publik, dan media belum kedaluwarsa.');
         }
     }
 

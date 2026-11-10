@@ -11,6 +11,7 @@ const newsMonitor = require('./utils/newsMonitor');
 const catalog = require('./utils/commandCatalog');
 const pendingActions = require('./utils/pendingActions');
 const intent = require('./utils/commandIntent');
+const linkChecker = require('./utils/linkChecker');
 
 // Commands
 const stickerCommand = require('./commands/sticker');
@@ -358,7 +359,7 @@ class WABot {
             logger.error('Error handling message:', error);
             try {
                 await helpers.reactError(this.sock, msg);
-                await helpers.replyWithTyping(this.sock, msg, '❌ Terjadi kesalahan saat memproses pesan! ');
+                await helpers.replyWithTyping(this.sock, msg, 'Terjadi kesalahan saat memproses pesan.');
             } catch (replyError) {
                 logger.error('Error sending error reply:', replyError);
             }
@@ -510,9 +511,27 @@ class WABot {
                 return true;
             }
 
+            if (isYes && action.invalidLink) {
+                await helpers.replyWithTyping(
+                    this.sock,
+                    msg,
+                    'Link sebelumnya tidak dapat diakses. Kirim link pengganti dulu ya.'
+                );
+                return true;
+            }
+
             const validation = intent.validateArgs(action.commandDef, args);
             if (!validation.ok) {
-                await helpers.replyWithTyping(this.sock, msg, `❌ ${validation.error}`);
+                await helpers.replyWithTyping(this.sock, msg, `${validation.error}`);
+                return true;
+            }
+
+            // Command downloader harus melewati pengecekan link dan konfirmasi
+            // sebelum benar-benar dijalankan, termasuk saat user mengirim link
+            // pengganti untuk saran sebelumnya.
+            if (action.commandDef?.urlHosts?.length) {
+                pendingActions.clear(ctx.chatId, ctx.senderId);
+                await this.presentSuggestion(msg, ctx, action.commandDef, validation.args, 'rule');
                 return true;
             }
 
@@ -607,7 +626,7 @@ class WABot {
             action.command = commandDef.name;
             action.commandDef = commandDef;
             action.args = '';
-            action.argPrompt = `❌ ${validation.error}\n\n${intent.buildArgPrompt(commandDef)}`;
+            action.argPrompt = `${validation.error}\n\n${intent.buildArgPrompt(commandDef)}`;
             pendingActions.set(ctx.chatId, ctx.senderId, action);
             await helpers.replyWithTyping(this.sock, msg, action.argPrompt);
             return;
@@ -617,6 +636,13 @@ class WABot {
         action.command = commandDef.name;
         action.commandDef = commandDef;
         action.args = args;
+
+        // Downloader: tampilkan ulang saran dengan cek link dan konfirmasi.
+        if (commandDef.urlHosts?.length) {
+            pendingActions.clear(ctx.chatId, ctx.senderId);
+            await this.presentSuggestion(msg, ctx, commandDef, args, 'rule');
+            return;
+        }
 
         if (!intent.hasRequiredMedia(commandDef, action.originalMsg)) {
             action.stage = 'need_media';
@@ -637,7 +663,7 @@ class WABot {
         const commandDef = action.commandDef || catalog.findCommand(action.command);
 
         if (!commandDef) {
-            await helpers.replyWithTyping(this.sock, msg, '❌ Command tidak ditemukan.');
+            await helpers.replyWithTyping(this.sock, msg, 'Command tidak ditemukan.');
             return;
         }
 
@@ -646,7 +672,7 @@ class WABot {
             await helpers.replyWithTyping(
                 this.sock,
                 msg,
-                `🔒 /${commandDef.name} tidak bisa dijalankan otomatis. Ketik command-nya manual ya.`
+                `/${commandDef.name} tidak bisa dijalankan otomatis. Ketik command-nya manual ya.`
             );
             return;
         }
@@ -692,7 +718,7 @@ class WABot {
             await helpers.replyWithTyping(
                 this.sock,
                 msg,
-                `Mungkin maksudmu \`${catalog.formatUsage(commandDef)}\`?\n\n${commandDef.description}.\n\n🔒 Command ini hanya untuk admin.`
+                `Mungkin maksudmu \`${catalog.formatUsage(commandDef)}\`?\n\n${commandDef.description}.\n\nCommand ini hanya untuk admin.`
             );
             return true;
         }
@@ -725,6 +751,23 @@ class WABot {
             finalArgs = '';
         }
 
+        let checkedUrl = '';
+        let linkCheck = null;
+        let invalidLink = false;
+
+        if (validation.ok && finalArgs && commandDef.urlHosts?.length) {
+            checkedUrl = intent.extractUrl(finalArgs) || finalArgs;
+
+            try {
+                linkCheck = await linkChecker.checkUrlAccessible(checkedUrl);
+                invalidLink = !linkCheck.ok;
+            } catch (error) {
+                logger.warn(`Gagal mengecek link ${checkedUrl}: ${error.message}`);
+                linkCheck = { ok: false, reason: error.message };
+                invalidLink = true;
+            }
+        }
+
         const missing = intent.getMissingArg(commandDef, finalArgs);
         const hasMedia = intent.hasRequiredMedia(commandDef, msg);
         const mediaType = intent.getMediaType(msg);
@@ -734,17 +777,25 @@ class WABot {
         let text = `Mungkin maksudmu \`${catalog.formatUsage(commandDef)}\`?\n\n${commandDef.description}.`;
 
         if (finalArgs) {
-            text += `\n\n📎 Argumen terdeteksi: ${finalArgs}`;
+            if (linkCheck) {
+                text += linkCheck.ok
+                    ? `\n\nLink valid: ${checkedUrl}`
+                    : `\n\nLink tidak dapat diakses: ${checkedUrl}\nPastikan link benar atau kirim link pengganti.`;
+            } else {
+                text += `\n\nArgumen terdeteksi: ${finalArgs}`;
+            }
         }
 
         if (validationError) {
-            text += `\n\n❌ ${validationError}`;
+            text += `\n\n${validationError}`;
         }
 
         if (needsArg) {
             text += `\n\n${intent.buildArgPrompt(commandDef)}`;
+        } else if (invalidLink) {
+            // Pesan peringatan link sudah ditampilkan di atas.
         } else if (!hasMedia) {
-            text += `\n\n📷 Kirim atau reply ${this.getMediaLabel(commandDef)} dulu ya.`;
+            text += `\n\nKirim atau reply ${this.getMediaLabel(commandDef)} dulu ya.`;
         } else {
             text += '\n\nBalas *ya* untuk saya jalankan.';
         }
@@ -755,15 +806,18 @@ class WABot {
 
         await helpers.replyWithTyping(this.sock, msg, text);
 
-        if (needsArg) {
+        if (needsArg || invalidLink) {
             pendingActions.set(ctx.chatId, ctx.senderId, {
                 stage: 'need_arg',
                 command: commandDef.name,
                 commandDef,
                 args: finalArgs,
-                argPrompt: intent.buildArgPrompt(commandDef),
+                argPrompt: invalidLink
+                    ? 'Link tidak dapat diakses. Kirim link pengganti ya.'
+                    : intent.buildArgPrompt(commandDef),
                 originalMsg: msg,
-                options: null
+                options: null,
+                invalidLink
             });
             return;
         }
@@ -880,7 +934,7 @@ class WABot {
             }
 
             if (command.adminOnly || !command.public) {
-                lines.push('   🔒 hanya admin');
+                lines.push('   hanya admin');
             }
 
             lines.push('');
@@ -1119,7 +1173,7 @@ class WABot {
                 await helpers.replyWithTyping(
                     this.sock,
                     msg,
-                    `❌ Command \`/${command}\` tidak dikenal.\n\nKetik \`/menu\` untuk lihat daftar command.\nAtau tulis pertanyaanmu langsung (di grup: tag/reply bot dulu).`
+                    `Command \`/${command}\` tidak dikenal.\n\nKetik \`/menu\` untuk lihat daftar command.\nAtau tulis pertanyaanmu langsung (di grup: tag/reply bot dulu).`
                 );
             }
         } catch (error) {

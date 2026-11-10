@@ -19,7 +19,7 @@ class ScanCommand {
     async handle(msg, sock, body) {
         try {
             if (!this.apiKey) {
-                await helpers.replyWithTyping(sock, msg, '❌ VT_API_KEY belum diset. Tambahkan ke .env atau docker-compose.');
+                await helpers.replyWithTyping(sock, msg, 'VT_API_KEY belum diset. Tambahkan ke .env atau docker-compose.');
                 return;
             }
 
@@ -44,17 +44,17 @@ class ScanCommand {
                 return await this.scanByHash(query, msg, sock);
             }
 
-            await helpers.replyWithTyping(sock, msg, '❌ Gunakan /scan dengan lampiran file / reply media, URL, atau hash (md5/sha1/sha256).');
+            await helpers.replyWithTyping(sock, msg, 'Gunakan /scan dengan lampiran file / reply media, URL, atau hash (md5/sha1/sha256).');
             await helpers.reactError(sock, msg);
         } catch (error) {
             logger.error('Error in /scan:', error);
             await helpers.reactError(sock, msg);
-            await helpers.replyWithTyping(sock, msg, '❌ Gagal menjalankan scan.Coba lagi nanti.');
+            await helpers.replyWithTyping(sock, msg, 'Gagal menjalankan scan. Coba lagi nanti.');
         }
     }
 
     getMediaTarget(msg, quoted) {
-        // ✅ FIX: Handle documentWithCaptionMessage dan message types lain dengan caption
+        // FIX: Handle documentWithCaptionMessage dan message types lain dengan caption
         const hasMedia = (m) => {
             if (!m) return false;
 
@@ -63,7 +63,7 @@ class ScanCommand {
                 return true;
             }
 
-            // ✅ NEW:  Check caption wrapper messages
+            // NEW:  Check caption wrapper messages
             if (m.documentWithCaptionMessage?.message?.documentMessage) {
                 return true;
             }
@@ -85,7 +85,7 @@ class ScanCommand {
                 return m;
             }
 
-            // ✅ NEW: Extract from caption wrappers
+            // NEW: Extract from caption wrappers
             if (m.documentWithCaptionMessage?.message) {
                 return m.documentWithCaptionMessage.message;
             }
@@ -136,13 +136,13 @@ class ScanCommand {
             const buffer = await helpers.downloadMedia(sock, targetMsg);
 
             if (!buffer) {
-                await helpers.replyWithTyping(sock, originalMsg, '❌ Tidak bisa mengambil media. Kirim ulang file atau reply dengan /scan.');
+                await helpers.replyWithTyping(sock, originalMsg, 'Tidak bisa mengambil media. Kirim ulang file atau reply dengan /scan.');
                 return await helpers.reactError(sock, originalMsg);
             }
 
             const fileSize = buffer.length;
             if (fileSize > MAX_DIRECT_UPLOAD) {
-                await helpers.replyWithTyping(sock, originalMsg, '❌ File lebih besar dari 32MB. Endpoint free hanya mendukung sampai 32MB.');
+                await helpers.replyWithTyping(sock, originalMsg, 'File lebih besar dari 32MB. Endpoint free hanya mendukung sampai 32MB.');
                 return await helpers.reactError(sock, originalMsg);
             }
 
@@ -164,13 +164,13 @@ class ScanCommand {
 
             const analysisId = await this.uploadFile(buffer, fileName);
             if (!analysisId) {
-                await helpers.replyWithTyping(sock, originalMsg, '❌ Upload ke VirusTotal gagal.');
+                await helpers.replyWithTyping(sock, originalMsg, 'Upload ke VirusTotal gagal.');
                 return await helpers.reactError(sock, originalMsg);
             }
 
             const analysis = await this.pollAnalysis(analysisId);
             if (!analysis) {
-                await helpers.replyWithTyping(sock, originalMsg, '❌ Analisis belum selesai atau gagal.');
+                await helpers.replyWithTyping(sock, originalMsg, 'Analisis belum selesai atau gagal.');
                 return await helpers.reactError(sock, originalMsg);
             }
 
@@ -188,7 +188,7 @@ class ScanCommand {
         } catch (error) {
             logger.error('Error scanning file:', error);
             await helpers.reactError(sock, originalMsg);
-            await helpers.replyWithTyping(sock, originalMsg, '❌ Gagal menganalisis file. Coba lagi nanti.');
+            await helpers.replyWithTyping(sock, originalMsg, 'Gagal menganalisis file. Coba lagi nanti.');
         }
     }
 
@@ -214,13 +214,13 @@ class ScanCommand {
 
         const analysisId = await this.submitUrl(url);
         if (!analysisId) {
-            await helpers.replyWithTyping(sock, msg, '❌ Gagal submit URL ke VirusTotal.');
+            await helpers.replyWithTyping(sock, msg, 'Gagal submit URL ke VirusTotal.');
             return await helpers.reactError(sock, msg);
         }
 
         const analysis = await this.pollAnalysis(analysisId);
         if (!analysis) {
-            await helpers.replyWithTyping(sock, msg, '❌ Analisis URL belum selesai atau gagal.');
+            await helpers.replyWithTyping(sock, msg, 'Analisis URL belum selesai atau gagal.');
             return await helpers.reactError(sock, msg);
         }
 
@@ -242,7 +242,7 @@ class ScanCommand {
         const report = await this.safeGetFileReport(hash);
 
         if (!report) {
-            await helpers.replyWithTyping(sock, msg, '❌ Hash tidak ditemukan di VirusTotal. Coba upload file-nya dengan /scan file.');
+            await helpers.replyWithTyping(sock, msg, 'Hash tidak ditemukan di VirusTotal. Coba upload file-nya dengan /scan file.');
             return await helpers.reactError(sock, msg);
         }
 
@@ -412,31 +412,31 @@ class ScanCommand {
         const engineLines = engines.length ? engines.join('\n') : 'Tidak ada detail engine.';
 
         return [
-            `🧬 Detections: ${detections} / ${totalEngines || '?? '}`,
+            `Detections: ${detections} / ${totalEngines || '?? '}`,
             '',
             engineLines,
             '',
-            `🔖 ${meta.title || 'Scan result'}`,
-            `🔒 ${meta.type || '-'}`,
-            `📁 ${meta.size || '-'}`,
+            `Judul: ${meta.title || 'Scan result'}`,
+            `Tipe: ${meta.type || '-'}`,
+            `Ukuran: ${meta.size || '-'}`,
             '',
-            '➖ "Undetected" berarti engine tidak menemukan apa-apa, bukan jaminan aman.',
+            'Catatan: "Undetected" berarti engine tidak menemukan apa-apa, bukan jaminan aman.',
             '',
-            `⚜️ Link to VirusTotal:  ${meta.link || 'https://www.virustotal.com/'}`
+            `Link VirusTotal: ${meta.link || 'https://www.virustotal.com/'}`
         ].join('\n');
     }
 
     pickEngines(results = {}, limit = 25) {
         const entries = Object.values(results || {});
         const CATEGORY_META = {
-            malicious: { mark: '❌', label: 'malicious', weight: 4 },
-            suspicious: { mark: '⚠️', label: 'suspicious', weight: 3 },
-            harmless: { mark: '✅', label: 'clean', weight: 2 },
-            undetected: { mark: '➖', label: 'undetected', weight: 1 },
-            timeout: { mark: '⏳', label: 'timeout', weight: 0 },
-            failed: { mark: '❌', label: 'failed', weight: 0 },
-            'type-unsupported': { mark: '🚫', label: 'unsupported', weight: 0 },
-            default: { mark: '❓', label: 'unknown', weight: 0 }
+            malicious: { mark: '[malicious]', label: 'malicious', weight: 4 },
+            suspicious: { mark: '[suspicious]', label: 'suspicious', weight: 3 },
+            harmless: { mark: '[clean]', label: 'clean', weight: 2 },
+            undetected: { mark: '[undetected]', label: 'undetected', weight: 1 },
+            timeout: { mark: '[timeout]', label: 'timeout', weight: 0 },
+            failed: { mark: '[failed]', label: 'failed', weight: 0 },
+            'type-unsupported': { mark: '[unsupported]', label: 'unsupported', weight: 0 },
+            default: { mark: '[unknown]', label: 'unknown', weight: 0 }
         };
 
         const score = (cat) => (CATEGORY_META[cat]?.weight ?? CATEGORY_META.default.weight);
@@ -459,7 +459,7 @@ class ScanCommand {
     }
 
     extractFileName(msg) {
-        // ✅ FIX:  Extract fileName from documentMessage
+        // FIX:  Extract fileName from documentMessage
         return msg.message?.documentMessage?.fileName ||
             msg.message?.documentWithCaptionMessage?.message?.documentMessage?.fileName ||
             null;

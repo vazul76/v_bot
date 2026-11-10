@@ -61,23 +61,23 @@ class TranslateCommand {
 
     async translate(msg, sock, messageBody) {
         try {
-            logger.info('Memproses command .tr');
+            logger.info('Memproses command /tr');
 
             await helpers.reactCommandReceived(sock, msg);
 
             // Check if API key exists
             if (!config.groqApiKey) {
                 await helpers.reactError(sock, msg);
-                return helpers.replyWithTyping(sock, msg, '❌ GROQ_API_KEY belum dikonfigurasi!\n\n📝 Tambahkan GROQ_API_KEY di file .env untuk menggunakan fitur translate.');
+                return helpers.replyWithTyping(sock, msg, 'GROQ_API_KEY belum dikonfigurasi.\n\nTambahkan GROQ_API_KEY di file .env untuk menggunakan fitur translate.');
             }
 
-            // Parse args: .tr [lang] [text?]
+            // Parse args: /tr [lang] [text?]
             const args = messageBody.trim().split(/\s+/);
             const targetLangCode = args[1]?.toLowerCase();
 
             if (!targetLangCode || !this.langMap[targetLangCode]) {
                 await helpers.reactError(sock, msg);
-                return helpers.replyWithTyping(sock, msg, '❌ Format salah atau bahasa tidak didukung!\n\nBahasa tersedia:\n- id (Indonesia)\n- en (Inggris)\n- jp (Jepang)\n\nContoh:\n/tr id (sambil reply pesan)\n/tr en Selamat pagi');
+                return helpers.replyWithTyping(sock, msg, 'Format salah atau bahasa tidak didukung.\n\nBahasa tersedia:\n- id (Indonesia)\n- en (Inggris)\n- jp (Jepang)\n\nContoh:\n/tr id (sambil reply pesan)\n/tr en Selamat pagi');
             }
 
             const targetLangName = this.langMap[targetLangCode];
@@ -95,12 +95,12 @@ class TranslateCommand {
 
             if (!textToTranslate) {
                 await helpers.reactError(sock, msg);
-                return helpers.replyWithTyping(sock, msg, '❌ Tidak ada teks yang akan diterjemahkan!');
+                return helpers.replyWithTyping(sock, msg, 'Tidak ada teks yang akan diterjemahkan.');
             }
 
             if (textToTranslate.length > 500) {
                 await helpers.reactError(sock, msg);
-                return helpers.replyWithTyping(sock, msg, '❌ Teks terlalu panjang! (Maks 500 karakter)');
+                return helpers.replyWithTyping(sock, msg, 'Teks terlalu panjang. Maksimal 500 karakter.');
             }
 
             await helpers.reactProcessing(sock, msg);
@@ -132,7 +132,7 @@ class TranslateCommand {
         } catch (error) {
             logger.error('Error translating:', error.message);
             await helpers.reactError(sock, msg);
-            await helpers.replyWithTyping(sock, msg, '❌ Gagal menerjemahkan! Cek API Key atau koneksi.');
+            await helpers.replyWithTyping(sock, msg, 'Gagal menerjemahkan. Cek API Key atau koneksi.');
         }
     }
 

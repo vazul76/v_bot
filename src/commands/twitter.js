@@ -35,12 +35,12 @@ class TwitterDownloader {
 
             if (!url) {
                 await helpers.reactError(sock, msg);
-                return helpers.replyWithTyping(sock, msg, '❌ Format: /x [link] atau /twitter [link]\n\n💡 Contoh:\n/x https://x.com/user/status/123456789');
+                return helpers.replyWithTyping(sock, msg, 'Format: /x [link] atau /twitter [link]\n\nContoh:\n/x https://x.com/user/status/123456789');
             }
 
             if (!this.isValidTwitterURL(url)) {
                 await helpers.reactError(sock, msg);
-                return helpers.replyWithTyping(sock, msg, '❌ Link Twitter/X tidak valid!\n\n✅ Gunakan link post (contoh: https://x.com/user/status/123456789)');
+                return helpers.replyWithTyping(sock, msg, 'Link Twitter/X tidak valid.\n\nGunakan link post (contoh: https://x.com/user/status/123456789).');
             }
 
             logger.info(`Downloading from: ${url}`);
@@ -75,7 +75,7 @@ class TwitterDownloader {
         } catch (error) {
             logger.error('Error:', error.message);
             await helpers.reactError(sock, msg);
-            await helpers.replyWithTyping(sock, msg, '❌ Gagal mendownload dari Twitter!\n\n💡 Pastikan link post benar, tweet publik, dan tidak dihapus.');
+            await helpers.replyWithTyping(sock, msg, 'Gagal mendownload dari Twitter.\n\nPastikan link post benar, tweet publik, dan tidak dihapus.');
         } finally {
             this.cleanupTempFiles(tempFiles);
         }

@@ -12,7 +12,7 @@ class TTSCommand {
 
     async createAudio(msg, sock, messageBody) {
         try {
-            logger.info('Memproses command .say');
+            logger.info('Memproses command /say');
             await helpers.reactCommandReceived(sock, msg);
 
             let text = messageBody.replace(/^[\.\/]say\s*/i, '').trim();
@@ -26,12 +26,12 @@ class TTSCommand {
 
             if (!text) {
                 await helpers.reactError(sock, msg);
-                return helpers.replyWithTyping(sock, msg, '❌ Masukkan teks atau reply pesan!\n\nContoh:\n/say Halo dunia');
+                return helpers.replyWithTyping(sock, msg, 'Masukkan teks atau reply pesan.\n\nContoh:\n/say Halo dunia');
             }
 
             if (text.length > 200) {
                 await helpers.reactError(sock, msg);
-                return helpers.replyWithTyping(sock, msg, '❌ Teks terlalu panjang! (Maks 200 karakter)');
+                return helpers.replyWithTyping(sock, msg, 'Teks terlalu panjang. Maksimal 200 karakter.');
             }
 
             let lang = 'id';
@@ -73,7 +73,7 @@ class TTSCommand {
         } catch (error) {
             logger.error('Error creating TTS:', error);
             await helpers.reactError(sock, msg);
-            await helpers.replyWithTyping(sock, msg, '❌ Gagal membuat audio!');
+            await helpers.replyWithTyping(sock, msg, 'Gagal membuat audio.');
         }
     }
 

@@ -20,14 +20,14 @@ class NslookupCommand {
             if (!target) {
                 await helpers.reactError(sock, msg);
                 return helpers.replyWithTyping(sock, msg,
-                    '❌ Format: `/nslookup [IP atau domain]`\n\n💡 Contoh:\n`/nslookup 8.8.8.8`\n`/nslookup google.com`\n`/nslookup github.com`'
+                    'Format: `/nslookup [IP atau domain]`\n\nContoh:\n`/nslookup 8.8.8.8`\n`/nslookup google.com`\n`/nslookup github.com`'
                 );
             }
 
             // Validasi input — only allow valid IP or domain-like strings
             if (!this.isValidTarget(target)) {
                 await helpers.reactError(sock, msg);
-                return helpers.replyWithTyping(sock, msg, '❌ Format IP atau domain tidak valid!');
+                return helpers.replyWithTyping(sock, msg, 'Format IP atau domain tidak valid.');
             }
 
             await helpers.reactProcessing(sock, msg);
@@ -50,7 +50,7 @@ class NslookupCommand {
         } catch (error) {
             logger.error('Error in /nslookup:', error);
             await helpers.reactError(sock, msg);
-            await helpers.replyWithTyping(sock, msg, '❌ Gagal lookup. Pastikan IP/domain valid dan coba lagi.');
+            await helpers.replyWithTyping(sock, msg, 'Gagal lookup. Pastikan IP/domain valid dan coba lagi.');
         }
     }
 
@@ -187,12 +187,6 @@ class NslookupCommand {
         lines.push(`_Sumber: ip-api.com + Node DNS_`);
 
         return lines.join('\n');
-    }
-
-    flagEmoji(countryCode) {
-        if (!countryCode || countryCode.length !== 2) return '🌐';
-        const offset = 127397;
-        return [...countryCode.toUpperCase()].map(c => String.fromCodePoint(c.charCodeAt(0) + offset)).join('');
     }
 }
 

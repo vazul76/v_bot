@@ -28,7 +28,7 @@ class WeatherCommand {
             if (!location) {
                 await helpers.reactError(sock, msg);
                 return helpers.replyWithTyping(sock, msg,
-                    '❌ Format: /cuaca [nama tempat]\n\n💡 Contoh:\n/cuaca Tirtoadi\n/cuaca Tlogoadi\n/cuaca Brontokusuman');
+                    'Format: /cuaca [nama tempat]\n\nContoh:\n/cuaca Tirtoadi\n/cuaca Tlogoadi\n/cuaca Brontokusuman');
             }
 
             await helpers.reactProcessing(sock, msg);
@@ -61,9 +61,9 @@ class WeatherCommand {
             logger.error('Error:', error);
             await helpers.reactError(sock, msg);
 
-            let errorMsg = '❌ Gagal mengambil data cuaca!';
+            let errorMsg = 'Gagal mengambil data cuaca.';
             if (error.message.includes('tidak ditemukan')) {
-                errorMsg = '❌ Lokasi tidak ditemukan!\n\n💡 Hanya support wilayah DI Yogyakarta.\nContoh: /cuaca tirtoadi, /cuaca tlogoadi, /cuaca brontokusuman';
+                errorMsg = 'Lokasi tidak ditemukan.\n\nHanya support wilayah DI Yogyakarta.\nContoh: /cuaca tirtoadi, /cuaca tlogoadi, /cuaca brontokusuman';
             }
 
             await helpers.replyWithTyping(sock, msg, errorMsg);
@@ -227,14 +227,14 @@ class WeatherCommand {
         const windDir = current.wd;
 
         // Build response
-        let response = `🌤️ *Prakiraan Cuaca BMKG*\n`;
-        response += `📍 ${locationName}\n\n`;
+        let response = `*Prakiraan Cuaca BMKG*\n`;
+        response += `${locationName}\n\n`;
 
         response += `*Saat ini:*\n`;
-        response += `${this.getWeatherEmoji(current.weather)} ${currentDesc}\n`;
-        response += `🌡️ Suhu: ${currentTemp}°C\n`;
-        response += `💧 Kelembaban: ${currentHumidity}%\n`;
-        response += `💨 Angin: ${windSpeed} km/j (${windDir})\n\n`;
+        response += `${currentDesc}\n`;
+        response += `Suhu: ${currentTemp}°C\n`;
+        response += `Kelembaban: ${currentHumidity}%\n`;
+        response += `Angin: ${windSpeed} km/j (${windDir})\n\n`;
 
         response += `*Prakiraan selanjutnya:*\n`;
 
@@ -250,27 +250,11 @@ class WeatherCommand {
             const minutes = time.getMinutes().toString().padStart(2, '0');
             const desc = item.weather_desc;
             const temp = Math.round(item.t);
-            const emoji = this.getWeatherEmoji(item.weather);
-
-            response += `${emoji} ${hours}:${minutes} - ${desc}, ${temp}°C\n`;
+            response += `${hours}:${minutes} - ${desc}, ${temp}°C\n`;
         });
 
         response += `\n_Data valid dari BMKG_`;
         return response;
-    }
-
-    getWeatherEmoji(weatherCode) {
-        // BMKG weather codes
-        if (weatherCode >= 95) return '⛈️'; // Thunderstorm
-        if (weatherCode >= 80) return '🌧️'; // Heavy rain
-        if (weatherCode >= 60) return '🌦️'; // Rain
-        if (weatherCode >= 50) return '🌦️'; // Drizzle
-        if (weatherCode >= 20) return '🌨️'; // Snow
-        if (weatherCode >= 10) return '🌫️'; // Fog
-        if (weatherCode >= 4) return '☁️'; // Cloudy
-        if (weatherCode >= 3) return '⛅'; // Mostly cloudy
-        if (weatherCode >= 2) return '🌤️'; // Partly cloudy
-        return '☀️'; // Clear/sunny
     }
 }
 

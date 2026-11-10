@@ -14,23 +14,23 @@ class ShowsCommand {
 
     async showMedia(msg, sock) {
         try {
-            logger.info('Memproses command .shows');
+            logger.info('Memproses command /shows');
             await helpers.reactCommandReceived(sock, msg);
 
             const mediaInfo = await this.getMediaInfo(msg);
 
             if (!mediaInfo) {
-                logger.warn('Tidak ada media ditemukan untuk .shows');
+                logger.warn('Tidak ada media ditemukan untuk /shows');
                 await helpers.reactError(sock, msg);
-                return helpers.replyWithTyping(sock, msg, '❌ Reply gambar/video/VN dengan command /shows untuk mengirimkannya kembali!');
+                return helpers.replyWithTyping(sock, msg, 'Reply gambar/video/VN dengan command /shows untuk mengirimkannya kembali.');
             }
 
             const media = await this.getMediaFromMessage(msg, sock, mediaInfo);
 
             if (!media) {
-                logger.warn('Media gagal diunduh untuk .shows');
+                logger.warn('Media gagal diunduh untuk /shows');
                 await helpers.reactError(sock, msg);
-                return helpers.replyWithTyping(sock, msg, '❌ Media tidak bisa diunduh. Pastikan media masih tersedia.');
+                return helpers.replyWithTyping(sock, msg, 'Media tidak bisa diunduh. Pastikan media masih tersedia.');
             }
 
             await helpers.reactProcessing(sock, msg);
@@ -54,11 +54,11 @@ class ShowsCommand {
             logger.success('Media berhasil dikirim ulang!');
 
         } catch (error) {
-            logger.error('Error .shows:', error.message);
+            logger.error('Error /shows:', error.message);
             logger.error('Stack trace:', error.stack);
 
             await helpers.reactError(sock, msg);
-            await helpers.replyWithTyping(sock, msg, '❌ Gagal mengirim ulang media!\n\n💡 Pastikan media masih tersedia dan belum kedaluwarsa.');
+            await helpers.replyWithTyping(sock, msg, 'Gagal mengirim ulang media.\n\nPastikan media masih tersedia dan belum kedaluwarsa.');
         }
     }
 

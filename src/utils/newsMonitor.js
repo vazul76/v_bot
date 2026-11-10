@@ -158,13 +158,13 @@ class NewsMonitor {
     }
 
     formatMessage(item) {
-        let message = '*📰 UIN NEWS :*\n\n';
+        let message = '*UIN NEWS:*\n\n';
         message += `*${item.title}*\n`;
-        
+
         if (item.date) {
-            message += `📅 _${item.date}_\n`;
+            message += `Tanggal: _${item.date}_\n`;
         }
-        
+
         message += `\n*Link:* ${item.link}`;
 
         return message;

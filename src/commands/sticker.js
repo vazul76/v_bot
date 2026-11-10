@@ -32,7 +32,7 @@ class StickerCommand {
 
     async createSticker(msg, sock) {
         try {
-            logger.info('Memproses command .s');
+            logger.info('Memproses command /s');
             await helpers.reactCommandReceived(sock, msg);
 
             const media = await this.getMediaFromMessage(msg, sock);
@@ -40,7 +40,7 @@ class StickerCommand {
             if (!media) {
                 logger.warn('Tidak ada media ditemukan');
                 await helpers.reactError(sock, msg);
-                return helpers.replyWithTyping(sock, msg, '❌ Kirim gambar/video atau reply gambar/video dengan command . s\n\n📝 Support:\n• Gambar → Static sticker\n• Video → Animated sticker');
+                return helpers.replyWithTyping(sock, msg, 'Kirim gambar/video atau reply gambar/video dengan command /s.\n\nSupport:\n• Gambar → Static sticker\n• Video → Animated sticker');
             }
 
             logger.info('Media ditemukan');
@@ -64,7 +64,7 @@ class StickerCommand {
 
             logger.info('Mengirim sebagai sticker...');
 
-            // ✅ REPLY KE USER
+            // Reply ke user
             await helpers.replyStickerWithTyping(sock, msg, stickerBuffer, 1500);
 
             await helpers.reactSuccess(sock, msg);
@@ -75,13 +75,13 @@ class StickerCommand {
             logger.error('Stack trace:', error.stack);
 
             await helpers.reactError(sock, msg);
-            await helpers.replyWithTyping(sock, msg, '❌ Gagal membuat sticker!\n\n💡 Tips:\n• Pastikan file valid\n• Video max 10 detik\n• Ukuran file jangan terlalu besar');
+            await helpers.replyWithTyping(sock, msg, 'Gagal membuat sticker.\n\nTips:\n• Pastikan file valid\n• Video max 10 detik\n• Ukuran file jangan terlalu besar');
         }
     }
 
     async createStickerWithText(msg, sock, fullCommand) {
         try {
-            logger.info('Memproses command .stext');
+            logger.info('Memproses command /stext');
             await helpers.reactCommandReceived(sock, msg);
 
             // Extract text after the command
@@ -91,13 +91,13 @@ class StickerCommand {
 
             if (!text) {
                 await helpers.reactError(sock, msg);
-                return helpers.replyWithTyping(sock, msg, `❌ Format: ${fullCommand.split(' ')[0]} teks yang ingin ditambahkan\n\nContoh: ${fullCommand.split(' ')[0]} Hello World`);
+                return helpers.replyWithTyping(sock, msg, `Format: /stext teks yang ingin ditambahkan\n\nContoh: /stext Hello World`);
             }
 
             // Character limit for single line
             if (text.length > 40) {
                 await helpers.reactError(sock, msg);
-                return helpers.replyWithTyping(sock, msg, '❌ Karakter terlalu panjang! Maksimal 40 karakter agar teks tetap terbaca.');
+                return helpers.replyWithTyping(sock, msg, 'Karakter terlalu panjang. Maksimal 40 karakter agar teks tetap terbaca.');
             }
 
             const media = await this.getMediaFromMessage(msg, sock);
@@ -105,7 +105,7 @@ class StickerCommand {
             if (!media) {
                 logger.warn('Tidak ada media ditemukan');
                 await helpers.reactError(sock, msg);
-                return helpers.replyWithTyping(sock, msg, '❌ Kirim gambar atau reply gambar dengan command .stext\n\n⚠️ Text overlay hanya support untuk gambar!');
+                return helpers.replyWithTyping(sock, msg, 'Kirim gambar atau reply gambar dengan command /stext.\n\nText overlay hanya support untuk gambar.');
             }
 
             const messageType = this.getMediaType(msg);
@@ -148,7 +148,7 @@ class StickerCommand {
 
             logger.info('Mengirim sebagai sticker...');
 
-            // ✅ REPLY KE USER
+            // Reply ke user
             await helpers.replyStickerWithTyping(sock, msg, webpBuffer, 1500);
 
             await helpers.reactSuccess(sock, msg);
@@ -159,13 +159,13 @@ class StickerCommand {
             logger.error('Stack trace:', error.stack);
 
             await helpers.reactError(sock, msg);
-            await helpers.replyWithTyping(sock, msg, '❌ Gagal membuat sticker dengan teks!');
+            await helpers.replyWithTyping(sock, msg, 'Gagal membuat sticker dengan teks.');
         }
     }
 
     async convertStickerToImage(msg, sock) {
         try {
-            logger.info('Memproses command .toimg');
+            logger.info('Memproses command /toimg');
             await helpers.reactCommandReceived(sock, msg);
 
             const quoted = await helpers.getQuotedMessage(msg);
@@ -173,7 +173,7 @@ class StickerCommand {
             if (!quoted || !quoted.message?.stickerMessage) {
                 logger.warn('Tidak ada sticker di quoted message');
                 await helpers.reactError(sock, msg);
-                return helpers.replyWithTyping(sock, msg, '❌ Reply sticker dengan command .toimg untuk mengubah sticker menjadi gambar!');
+                return helpers.replyWithTyping(sock, msg, 'Reply sticker dengan command /toimg untuk mengubah sticker menjadi gambar.');
             }
 
             logger.info('Sticker ditemukan, downloading...');
@@ -197,7 +197,7 @@ class StickerCommand {
             if (isAnimated) {
                 logger.info('Sending animated sticker as webp...');
 
-                // ✅ REPLY KE USER
+                // Reply ke user
                 await helpers.replyDocumentWithTyping(sock, msg, buffer, 'sticker-animated.webp', 'image/webp', '', 1500);
 
             } else {
@@ -212,7 +212,7 @@ class StickerCommand {
 
                 logger.info('Mengirim sebagai gambar...');
 
-                // ✅ REPLY KE USER
+                // Reply ke user
                 await helpers.replyImageWithTyping(sock, msg, pngBuffer, 'NYOHH', 1500);
             }
 
@@ -224,7 +224,7 @@ class StickerCommand {
             logger.error('Stack trace:', error.stack);
 
             await helpers.reactError(sock, msg);
-            await helpers.replyWithTyping(sock, msg, '❌ Gagal mengubah sticker!');
+            await helpers.replyWithTyping(sock, msg, 'Gagal mengubah sticker.');
         }
     }
 

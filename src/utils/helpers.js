@@ -273,7 +273,7 @@ class BotHelpers {
 
         logger.warn(`Unauthorized ${commandName} attempt from ${senderNumber || msg?.key?.remoteJid}`);
         await this.reactError(sock, msg);
-        await this.replyWithTyping(sock, msg, '❌ Command ini hanya bisa digunakan oleh admin!');
+        await this.replyWithTyping(sock, msg, 'Command ini hanya bisa digunakan oleh admin.');
         return false;
     }
 }

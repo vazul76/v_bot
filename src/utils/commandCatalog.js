@@ -676,16 +676,16 @@ const CATEGORY_ORDER = [
 ];
 
 const CATEGORY_TITLES = {
-    Sticker: '📌 STICKER TOOLS',
-    Downloader: '📥 DOWNLOADER',
-    Security: '🛡️ SECURITY',
-    Group: '📊 GROUP TOOLS',
-    TTS: '🗣️ TTS',
-    Translate: '🌐 TRANSLATE',
-    Weather: '🌤️ CUACA',
-    Market: '💹 MARKET',
-    Tools: '🛠️ TOOLS',
-    Admin: '🔒 ADMIN ONLY'
+    Sticker: 'STICKER TOOLS',
+    Downloader: 'DOWNLOADER',
+    Security: 'SECURITY',
+    Group: 'GROUP TOOLS',
+    TTS: 'TTS',
+    Translate: 'TRANSLATE',
+    Weather: 'CUACA',
+    Market: 'MARKET',
+    Tools: 'TOOLS',
+    Admin: 'ADMIN ONLY'
 };
 
 // Index nama command + alias -> entry
@@ -761,7 +761,7 @@ function buildMenuText(scope = {}) {
         grouped.get(category).push(command);
     }
 
-    const lines = ['*🗿 V-ULTIMATE BOT v2.5*', ''];
+    const lines = ['*V-ULTIMATE BOT v2.5*', ''];
 
     for (const category of CATEGORY_ORDER) {
         const items = grouped.get(category);

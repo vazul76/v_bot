@@ -36,13 +36,13 @@ class FacebookDownloader {
             if (!url) {
                 logger.warn('URL tidak ditemukan');
                 await helpers.reactError(sock, msg);
-                return helpers.replyWithTyping(sock, msg, '❌ Format: /fb [link facebook]\n\n💡 Contoh:\n/fb https://www.facebook.com/watch?v=xxxxx\n\nAtau reply pesan yang ada link Facebook');
+                return helpers.replyWithTyping(sock, msg, 'Format: /fb [link facebook]\n\nContoh:\n/fb https://www.facebook.com/watch?v=xxxxx\n\nAtau reply pesan yang ada link Facebook');
             }
 
             if (!this.isValidFacebookURL(url)) {
                 logger.warn('URL tidak valid');
                 await helpers.reactError(sock, msg);
-                return helpers.replyWithTyping(sock, msg, '❌ Link Facebook tidak valid!\n\n✅ Gunakan link dari facebook.com, fb.watch, fb.com, atau fb.me');
+                return helpers.replyWithTyping(sock, msg, 'Link Facebook tidak valid.\n\nGunakan link dari facebook.com, fb.watch, fb.com, atau fb.me.');
             }
 
             await helpers.reactProcessing(sock, msg);
@@ -83,7 +83,7 @@ class FacebookDownloader {
         } catch (error) {
             logger.error('Error:', error.message);
             await helpers.reactError(sock, msg);
-            await helpers.replyWithTyping(sock, msg, '❌ Gagal mendownload dari Facebook!\n\n💡 Pastikan link valid, media publik, dan bukan post yang butuh login.');
+            await helpers.replyWithTyping(sock, msg, 'Gagal mendownload dari Facebook.\n\nPastikan link valid, media publik, dan bukan post yang butuh login.');
         } finally {
             this.cleanupTempFiles(tempFiles);
         }

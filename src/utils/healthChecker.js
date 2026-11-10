@@ -28,10 +28,10 @@ class HealthChecker {
                 noWarnings: true,
                 skipDownload: true
             });
-            results.push({ name: 'YouTube (yt-dlp)', status: '✅', error: null });
+            results.push({ name: 'YouTube (yt-dlp)', status: 'ok', error: null });
             this.failedChecks.delete('youtube');
         } catch (error) {
-            results.push({ name: 'YouTube (yt-dlp)', status: '❌', error: error.message });
+            results.push({ name: 'YouTube (yt-dlp)', status: 'failed', error: error.message });
             this.failedChecks.add('youtube');
         }
 
@@ -43,33 +43,33 @@ class HealthChecker {
                 noWarnings: true,
                 skipDownload: true
             });
-            results.push({ name: 'TikTok (yt-dlp)', status: '✅', error: null });
+            results.push({ name: 'TikTok (yt-dlp)', status: 'ok', error: null });
             this.failedChecks.delete('tiktok');
         } catch (error) {
-            results.push({ name: 'TikTok (yt-dlp)', status: '❌', error: error.message });
+            results.push({ name: 'TikTok (yt-dlp)', status: 'failed', error: error.message });
             this.failedChecks.add('tiktok');
         }
 
         // Test Instagram - Skip automated testing due to anti-bot measures
         // Instagram works fine on real usage but fails on automated checks
-        results.push({ name: 'Instagram (yt-dlp)', status: '⚠️', error: 'Auto-test disabled (works on real usage)' });
+        results.push({ name: 'Instagram (yt-dlp)', status: 'warning', error: 'Auto-test disabled (works on real usage)' });
 
         // Test Twitter - Skip automated testing due to anti-bot measures
         // Twitter works fine on real usage but fails on automated checks
-        results.push({ name: 'Twitter/X (yt-dlp)', status: '⚠️', error: 'Auto-test disabled (works on real usage)' });
+        results.push({ name: 'Twitter/X (yt-dlp)', status: 'warning', error: 'Auto-test disabled (works on real usage)' });
 
         // Test Facebook
         try {
             const axios = require('axios');
             const response = await axios.get('https://www.facebook.com/', { timeout: 5000 });
             if (response.status === 200) {
-                results.push({ name: 'Facebook API', status: '✅', error: null });
+                results.push({ name: 'Facebook API', status: 'ok', error: null });
                 this.failedChecks.delete('facebook');
             } else {
                 throw new Error('Unexpected response');
             }
         } catch (error) {
-            results.push({ name: 'Facebook API', status: '❌', error: error.message });
+            results.push({ name: 'Facebook API', status: 'failed', error: error.message });
             this.failedChecks.add('facebook');
         }
 
@@ -78,13 +78,13 @@ class HealthChecker {
             const axios = require('axios');
             const response = await axios.get('https://api.bmkg.go.id/publik/prakiraan-cuaca?adm4=34.04.06.2004', { timeout: 5000 });
             if (response.data && response.data.data) {
-                results.push({ name: 'BMKG Weather API', status: '✅', error: null });
+                results.push({ name: 'BMKG Weather API', status: 'ok', error: null });
                 this.failedChecks.delete('bmkg');
             } else {
                 throw new Error('Invalid response format');
             }
         } catch (error) {
-            results.push({ name: 'BMKG Weather API', status: '❌', error: error.message });
+            results.push({ name: 'BMKG Weather API', status: 'failed', error: error.message });
             this.failedChecks.add('bmkg');
         }
 
@@ -133,13 +133,13 @@ class HealthChecker {
                     throw lastGroqError || new Error('No Groq model available');
                 }
 
-                results.push({ name: 'Groq AI Translation', status: '✅', error: null });
+                results.push({ name: 'Groq AI Translation', status: 'ok', error: null });
                 this.failedChecks.delete('groq');
             } else {
-                results.push({ name: 'Groq AI Translation', status: '⚠️', error: 'API key not set (optional)' });
+                results.push({ name: 'Groq AI Translation', status: 'warning', error: 'API key not set (optional)' });
             }
         } catch (error) {
-            results.push({ name: 'Groq AI Translation', status: '❌', error: error.message });
+            results.push({ name: 'Groq AI Translation', status: 'failed', error: error.message });
             this.failedChecks.add('groq');
         }
 
@@ -151,13 +151,13 @@ class HealthChecker {
                     headers: { 'x-apikey': process.env.VT_API_KEY },
                     timeout: 5000
                 });
-                results.push({ name: 'VirusTotal API', status: '✅', error: null });
+                results.push({ name: 'VirusTotal API', status: 'ok', error: null });
                 this.failedChecks.delete('virustotal');
             } else {
-                results.push({ name: 'VirusTotal API', status: '⚠️', error: 'API key not set (optional)' });
+                results.push({ name: 'VirusTotal API', status: 'warning', error: 'API key not set (optional)' });
             }
         } catch (error) {
-            results.push({ name: 'VirusTotal API', status: '❌', error: error.message });
+            results.push({ name: 'VirusTotal API', status: 'failed', error: error.message });
             this.failedChecks.add('virustotal');
         }
 
@@ -165,10 +165,10 @@ class HealthChecker {
         try {
             const googleTTS = require('google-tts-api');
             await googleTTS.getAudioUrl('test', { lang: 'id', slow: false });
-            results.push({ name: 'Google TTS', status: '✅', error: null });
+            results.push({ name: 'Google TTS', status: 'ok', error: null });
             this.failedChecks.delete('tts');
         } catch (error) {
-            results.push({ name: 'Google TTS', status: '❌', error: error.message });
+            results.push({ name: 'Google TTS', status: 'failed', error: error.message });
             this.failedChecks.add('tts');
         }
 
@@ -177,13 +177,13 @@ class HealthChecker {
             const axios = require('axios');
             const response = await axios.get('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd', { timeout: 8000 });
             if (response.data?.bitcoin?.usd) {
-                results.push({ name: 'CoinGecko API (Crypto)', status: '✅', error: null });
+                results.push({ name: 'CoinGecko API (Crypto)', status: 'ok', error: null });
                 this.failedChecks.delete('coingecko');
             } else {
                 throw new Error('Invalid response format');
             }
         } catch (error) {
-            results.push({ name: 'CoinGecko API (Crypto)', status: '❌', error: error.message });
+            results.push({ name: 'CoinGecko API (Crypto)', status: 'failed', error: error.message });
             this.failedChecks.add('coingecko');
         }
 
@@ -195,13 +195,13 @@ class HealthChecker {
                 headers: { 'User-Agent': 'Mozilla/5.0' }
             });
             if (response.data?.chart?.result?.[0]) {
-                results.push({ name: 'Yahoo Finance (Gold/Silver/IHSG)', status: '✅', error: null });
+                results.push({ name: 'Yahoo Finance (Gold/Silver/IHSG)', status: 'ok', error: null });
                 this.failedChecks.delete('yahoo');
             } else {
                 throw new Error('Invalid response format');
             }
         } catch (error) {
-            results.push({ name: 'Yahoo Finance (Gold/Silver/IHSG)', status: '❌', error: error.message });
+            results.push({ name: 'Yahoo Finance (Gold/Silver/IHSG)', status: 'failed', error: error.message });
             this.failedChecks.add('yahoo');
         }
 
@@ -210,13 +210,13 @@ class HealthChecker {
             const axios = require('axios');
             const response = await axios.get('http://ip-api.com/json/8.8.8.8?fields=status,country,isp', { timeout: 5000 });
             if (response.data?.status === 'success') {
-                results.push({ name: 'ip-api.com (NSLookup)', status: '✅', error: null });
+                results.push({ name: 'ip-api.com (NSLookup)', status: 'ok', error: null });
                 this.failedChecks.delete('ipapi');
             } else {
                 throw new Error('Invalid response');
             }
         } catch (error) {
-            results.push({ name: 'ip-api.com (NSLookup)', status: '❌', error: error.message });
+            results.push({ name: 'ip-api.com (NSLookup)', status: 'failed', error: error.message });
             this.failedChecks.add('ipapi');
         }
 
@@ -224,10 +224,10 @@ class HealthChecker {
         try {
             const dns = require('dns').promises;
             await dns.resolve4('google.com');
-            results.push({ name: 'DNS Resolution (NSLookup)', status: '✅', error: null });
+            results.push({ name: 'DNS Resolution (NSLookup)', status: 'ok', error: null });
             this.failedChecks.delete('dns');
         } catch (error) {
-            results.push({ name: 'DNS Resolution (NSLookup)', status: '❌', error: error.message });
+            results.push({ name: 'DNS Resolution (NSLookup)', status: 'failed', error: error.message });
             this.failedChecks.add('dns');
         }
 
@@ -235,10 +235,10 @@ class HealthChecker {
         try {
             const QRCode = require('qrcode');
             await QRCode.toBuffer('test', { type: 'png', width: 64 });
-            results.push({ name: 'QR Code Generator', status: '✅', error: null });
+            results.push({ name: 'QR Code Generator', status: 'ok', error: null });
             this.failedChecks.delete('qrcode');
         } catch (error) {
-            results.push({ name: 'QR Code Generator', status: '❌', error: error.message });
+            results.push({ name: 'QR Code Generator', status: 'failed', error: error.message });
             this.failedChecks.add('qrcode');
         }
 
@@ -247,9 +247,9 @@ class HealthChecker {
             const b64 = Buffer.from('test', 'utf8').toString('base64');
             const decoded = Buffer.from(b64, 'base64').toString('utf8');
             if (decoded !== 'test') throw new Error('Encode/decode mismatch');
-            results.push({ name: 'Encode/Decode (local)', status: '✅', error: null });
+            results.push({ name: 'Encode/Decode (local)', status: 'ok', error: null });
         } catch (error) {
-            results.push({ name: 'Encode/Decode (local)', status: '❌', error: error.message });
+            results.push({ name: 'Encode/Decode (local)', status: 'failed', error: error.message });
         }
 
         return results;
@@ -261,36 +261,36 @@ class HealthChecker {
             return;
         }
 
-        const failed = results.filter(r => r.status === '❌');
-        const warning = results.filter(r => r.status === '⚠️');
-        const passed = results.filter(r => r.status === '✅');
+        const failed = results.filter(r => r.status === 'failed');
+        const warning = results.filter(r => r.status === 'warning');
+        const passed = results.filter(r => r.status === 'ok');
 
-        let message = '🏥 *Bot Health Check Report*\n\n';
-        message += `📅 ${new Date().toLocaleString('id-ID')}\n\n`;
+        let message = '*Bot Health Check Report*\n\n';
+        message += `Tanggal: ${new Date().toLocaleString('id-ID')}\n\n`;
 
         if (failed.length > 0) {
-            message += '❌ *Failed Services:*\n';
+            message += '*Failed Services:*\n';
             failed.forEach(r => {
                 message += `• ${r.name}\n  Error: ${r.error.substring(0, 100)}\n\n`;
             });
         }
 
         if (warning.length > 0) {
-            message += '⚠️ *Warnings:*\n';
+            message += '*Warnings:*\n';
             warning.forEach(r => {
                 message += `• ${r.name}\n  ${r.error}\n\n`;
             });
         }
 
-        message += `✅ *Healthy Services:* ${passed.length}\n`;
+        message += `*Healthy Services:* ${passed.length}\n`;
         passed.forEach(r => {
             message += `• ${r.name}\n`;
         });
 
-        message += `\n📊 *Summary:* ${passed.length}/${results.length} services healthy`;
+        message += `\n*Summary:* ${passed.length}/${results.length} services healthy`;
 
         if (failed.length > 0) {
-            message += `\n\n⚠️ *Action Required:*\n`;
+            message += `\n\n*Action Required:*\n`;
             if (this.failedChecks.has('youtube') || this.failedChecks.has('tiktok')) {
                 message += '• Update yt-dlp: `/health update`\n';
             }
@@ -317,7 +317,7 @@ class HealthChecker {
     }
 
     formatReport(results) {
-        let report = '\n🏥 Bot Health Check Report\n';
+        let report = '\nBot Health Check Report\n';
         report += '='.repeat(50) + '\n';
         
         results.forEach(r => {
@@ -327,8 +327,8 @@ class HealthChecker {
             }
         });
 
-        const failed = results.filter(r => r.status === '❌').length;
-        const passed = results.filter(r => r.status === '✅').length;
+        const failed = results.filter(r => r.status === 'failed').length;
+        const passed = results.filter(r => r.status === 'ok').length;
         
         report += '='.repeat(50) + '\n';
         report += `Summary: ${passed}/${results.length} services healthy\n`;

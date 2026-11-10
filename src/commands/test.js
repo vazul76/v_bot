@@ -112,7 +112,7 @@ class TestCommand {
 
             try {
                 await helpers.reactError(sock, msg);
-                await helpers.replyWithTyping(sock, msg, '❌ Gagal menjalankan test status!');
+                await helpers.replyWithTyping(sock, msg, 'Gagal menjalankan test status.');
             } catch (replyError) {
                 logger.error('Error sending /test error reply:', replyError);
             }
@@ -368,9 +368,9 @@ class TestCommand {
 
     buildReport(timingData) {
         const { responsiveLatency, processingTime, totalDuration, serverStats, results } = timingData;
-        const failed = results.filter(result => result.status === '❌');
-        const warning = results.filter(result => result.status === '⚠️');
-        const passed = results.filter(result => result.status === '✅');
+        const failed = results.filter(result => result.status === 'failed');
+        const warning = results.filter(result => result.status === 'warning');
+        const passed = results.filter(result => result.status === 'ok');
 
         let message = `*Response Time*\n`;
         message += `Bot latency: ${responsiveLatency}ms\n`;

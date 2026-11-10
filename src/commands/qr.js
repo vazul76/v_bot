@@ -28,13 +28,13 @@ class QRCommand {
             if (!text) {
                 await helpers.reactError(sock, msg);
                 return helpers.replyWithTyping(sock, msg,
-                    '❌ Format: `/qr [teks atau URL]`\n\n💡 Contoh:\n`/qr https://github.com/vazul76`\n`/qr Halo, ini teks QR!`\n\nAtau reply pesan teks dengan `/qr`'
+                    'Format: `/qr [teks atau URL]`\n\nContoh:\n`/qr https://github.com/vazul76`\n`/qr Halo, ini teks QR!`\n\nAtau reply pesan teks dengan `/qr`'
                 );
             }
 
             if (text.length > 1000) {
                 await helpers.reactError(sock, msg);
-                return helpers.replyWithTyping(sock, msg, '❌ Teks terlalu panjang! Maksimal 1000 karakter.');
+                return helpers.replyWithTyping(sock, msg, 'Teks terlalu panjang. Maksimal 1000 karakter.');
             }
 
             await helpers.reactProcessing(sock, msg);
@@ -55,7 +55,7 @@ class QRCommand {
             // Kirim sebagai gambar
             await sock.sendMessage(msg.key.remoteJid, {
                 image: qrBuffer,
-                caption: `✅ *QR Code Generated*`,
+                caption: '*QR Code Generated*',
                 mimetype: 'image/png'
             }, { quoted: msg });
 
@@ -65,7 +65,7 @@ class QRCommand {
         } catch (error) {
             logger.error('Error in /qr:', error);
             await helpers.reactError(sock, msg);
-            await helpers.replyWithTyping(sock, msg, '❌ Gagal membuat QR Code. Coba lagi nanti.');
+            await helpers.replyWithTyping(sock, msg, 'Gagal membuat QR Code. Coba lagi nanti.');
         }
     }
 

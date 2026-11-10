@@ -68,17 +68,17 @@ class MatkulScheduler {
 
         const sortedMatkul = this.sortMatkulByTime(todayMatkul);
 
-        let message = `*🔔 REMINDER MATKUL HARI INI*\n`;
-        message += `📅 ${new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}\n\n`;
+        let message = `*REMINDER MATKUL HARI INI*\n`;
+        message += `${new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}\n\n`;
 
         sortedMatkul.forEach((matkul, index) => {
             message += `${index + 1}. *${matkul.nama}*\n`;
-            message += `🕐 Jam: ${matkul.jam}\n`;
-            message += `📍 Tempat: ${matkul.tempat}\n`;
+            message += `Jam: ${matkul.jam}\n`;
+            message += `Tempat: ${matkul.tempat}\n`;
             message += '\n';
         });
 
-        message += `_Jangan lupa siapkan diri! 💪_`;
+        message += '_Jangan lupa siapkan diri._';
         return message;
     }
 
@@ -94,17 +94,17 @@ class MatkulScheduler {
 
         const sortedMatkul = this.sortMatkulByTime(tomorrowMatkul);
 
-        let message = `*🔔 REMINDER MATKUL BESOK*\n`;
-        message += `📅 ${tomorrow.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}\n\n`;
+        let message = `*REMINDER MATKUL BESOK*\n`;
+        message += `${tomorrow.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}\n\n`;
 
         sortedMatkul.forEach((matkul, index) => {
             message += `${index + 1}. *${matkul.nama}*\n`;
-            message += `🕐 Jam: ${matkul.jam}\n`;
-            message += `📍 Tempat: ${matkul.tempat}\n`;
+            message += `Jam: ${matkul.jam}\n`;
+            message += `Tempat: ${matkul.tempat}\n`;
             message += '\n';
         });
 
-        message += `_Jangan lupa siapkan diri! 💪_`;
+        message += '_Jangan lupa siapkan diri._';
         return message;
     }
 
