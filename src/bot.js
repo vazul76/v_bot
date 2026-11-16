@@ -1,4 +1,4 @@
-const { default: makeWASocket, DisconnectReason, useMultiFileAuthState, delay } = require('@whiskeysockets/baileys');
+const { default: makeWASocket, DisconnectReason, useMultiFileAuthState, delay, normalizeMessageContent } = require('@whiskeysockets/baileys');
 const chalk = require('chalk');
 const P = require('pino');
 
@@ -12,6 +12,7 @@ const catalog = require('./utils/commandCatalog');
 const pendingActions = require('./utils/pendingActions');
 const intent = require('./utils/commandIntent');
 const linkChecker = require('./utils/linkChecker');
+const viewOnceCache = require('./utils/viewOnceCache');
 
 // Commands
 const stickerCommand = require('./commands/sticker');
@@ -246,6 +247,46 @@ class WABot {
         });
     }
 
+    async cacheViewOnceMedia(msg) {
+        try {
+            if (!msg?.message || msg.key?.fromMe) return;
+            if (msg.key?.remoteJid === 'status@broadcast') return;
+
+            const wrapped = msg.message.viewOnceMessage
+                || msg.message.viewOnceMessageV2
+                || msg.message.viewOnceMessageV2Extension;
+
+            const content = normalizeMessageContent(msg.message);
+            const image = content?.imageMessage;
+            const video = content?.videoMessage;
+            const audio = content?.audioMessage;
+            const media = image || video || audio;
+
+            if (!media) return;
+            if (!wrapped && !media.viewOnce) return;
+
+            const type = image ? 'image' : video ? 'video' : 'audio';
+            const buffer = await helpers.downloadMedia(this.sock, msg);
+
+            if (!buffer) {
+                logger.warn(`Gagal mengunduh media sekali lihat saat masuk: ${msg.key?.id || '-'}`);
+                return;
+            }
+
+            const entry = await viewOnceCache.put(msg.key.id, buffer, {
+                type,
+                mimetype: media.mimetype || '',
+                caption: media.caption || ''
+            });
+
+            if (entry) {
+                logger.info(`Media sekali lihat di-cache: ${msg.key.id} (${type}, ${buffer.length} bytes)`);
+            }
+        } catch (error) {
+            logger.warn('Gagal cache media sekali lihat:', error.message);
+        }
+    }
+
     async handleMessage(msg) {
         try {
             // Skip jika bukan pesan biasa
@@ -258,6 +299,10 @@ class WABot {
                 logger.warn('Pesan diabaikan (diterima saat bot offline)');
                 return;
             }
+
+            // Simpan media sekali lihat saat masih baru supaya /shows tetap bisa
+            // mengambilnya meskipun user baru reply beberapa saat kemudian.
+            await this.cacheViewOnceMedia(msg);
 
             // Extract text
             const text = this.getMessageText(msg);
@@ -1364,6 +1409,12 @@ ${chalk.cyan('║')}    ${chalk.magenta.bold('AVAILABLE COMMANDS:')}            
             matkulScheduler.stop();
         } catch (e) {
             logger.warn('Error stopping matkul scheduler:', e.message);
+        }
+
+        try {
+            await viewOnceCache.shutdown();
+        } catch (e) {
+            logger.warn('Error stopping view-once cache:', e.message);
         }
     }
 }

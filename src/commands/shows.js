@@ -1,8 +1,9 @@
-const { downloadMediaMessage, normalizeMessageContent } = require('@whiskeysockets/baileys');
+const { normalizeMessageContent } = require('@whiskeysockets/baileys');
 const { spawn } = require('child_process');
 const sharp = require('sharp');
 const logger = require('../utils/logger');
 const helpers = require('../utils/helpers');
+const viewOnceCache = require('../utils/viewOnceCache');
 
 class ShowsCommand {
     constructor() {
@@ -80,7 +81,13 @@ class ShowsCommand {
         const quotedInfo = this.extractMediaInfo(quotedContent);
 
         if (quotedInfo) {
-            return { ...quotedInfo, source: 'quoted', content: quotedContent };
+            return {
+                ...quotedInfo,
+                source: 'quoted',
+                content: quotedContent,
+                quotedId: quoted?.id,
+                quotedSender: quoted?.sender
+            };
         }
 
         return null;
@@ -125,21 +132,37 @@ class ShowsCommand {
             const info = mediaInfo || await this.getMediaInfo(msg);
             if (!info) return null;
 
+            // Media sekali lihat sudah diunduh saat pesan masuk. Pakai cache
+            // supaya /shows tidak bergantung pada URL WhatsApp yang cepat expired.
+            const cacheId = info.source === 'quoted' ? info.quotedId : msg.key?.id;
+            if (cacheId) {
+                const cached = await viewOnceCache.read(cacheId);
+                if (cached?.buffer) {
+                    logger.info(`Menggunakan cache media sekali lihat: ${cacheId}`);
+                    return cached.buffer;
+                }
+            }
+
             if (info.source === 'direct') {
                 logger.info('Downloading media from message...');
-                return await downloadMediaMessage(
-                    { ...msg, message: info.content },
-                    'buffer',
-                    {}
-                );
+                return await helpers.downloadMedia(sock, msg);
             }
 
             logger.info('Downloading media from quoted message...');
-            return await downloadMediaMessage(
-                { key: msg.key, message: info.content },
-                'buffer',
-                {}
-            );
+
+            // Reupload request Baileys mencocokkan message.key.id dengan pesan
+            // asli, jadi gunakan stanzaId/participant dari quoted message.
+            const quotedKey = {
+                remoteJid: msg.key.remoteJid,
+                fromMe: false,
+                id: info.quotedId || msg.key.id,
+                participant: info.quotedSender
+            };
+
+            return await helpers.downloadMedia(sock, {
+                key: quotedKey,
+                message: info.content
+            });
 
         } catch (error) {
             logger.error('Error getting media:', error);
