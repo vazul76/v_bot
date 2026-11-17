@@ -38,6 +38,7 @@ const cleanuinCommand = require('./commands/cleanuin');
 const newsuinCommand = require('./commands/newsuin');
 const newsfstCommand = require('./commands/newsfst');
 const idgrupCommand = require('./commands/idgrup');
+const groupStatusCommand = require('./commands/groupstatus');
 const askCommand = require('./commands/ask');
 const matkulCommand = require('./commands/matkul');
 const threadsCommand = require('./commands/threads');
@@ -67,7 +68,7 @@ class WABot {
             instagramCommand, twitterCommand, pollCommand, ttsCommand,
             translateCommand, scanCommand, weatherCommand, testCommand,
             priceCommand, bbmCommand, imsakiyahCommand, qrCommand, nslookupCommand, encodeCommand, cleanuinCommand, newsuinCommand,
-            newsfstCommand, idgrupCommand, matkulCommand, threadsCommand
+            newsfstCommand, idgrupCommand, groupStatusCommand, matkulCommand, threadsCommand
         ];
 
         modules.forEach(module => {
@@ -107,7 +108,12 @@ class WABot {
         this.sock = makeWASocket({
             auth: this.authState,
             printQRInTerminal: false,
-            logger: P({ level: 'silent' }),
+            // Naikkan ke debug/trace lewat env untuk melihat XML stanza Baileys.
+            logger: P({ level: process.env.BAILEYS_LOG_LEVEL || 'silent' }),
+            // Media group status perlu dibungkus setelah Baileys menghitung
+            // atribut mediatype pada stanza.
+            patchMessageBeforeSending: (message, jids) =>
+                groupStatusCommand.patchMessageBeforeSending(message, jids),
             browser: ['V-Bot', 'Chrome', '121.0.0'],
             defaultQueryTimeoutMs: undefined,
             version: [2, 3200, 6934490], // fix 405 Connection Failure on new pairing

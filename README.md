@@ -38,6 +38,7 @@
 - **IP & DNS Lookup**: Cek info geolokasi IP, ISP, ASN, dan DNS records (A, MX, NS, TXT, CNAME) untuk IP atau domain.
 - **Encode / Decode**: Konversi teks dengan 6 format: Base64, URL, Hex, Binary, ROT13, HTML Entity.
 - **WhatsApp Poll**: Buat voting/polling langsung di grup WhatsApp.
+- **Group Story (/tosg)**: Posting story/status grup dari teks, gambar, video, atau voice note langsung lewat command di grup.
 - **VirusTotal Scan**: Scan file, URL, atau hash untuk mendeteksi malware menggunakan API VirusTotal.
 
 ### 🔧 Smart System
@@ -152,6 +153,7 @@ Gunakan prefix `/` (slash) diikuti oleh perintah:
 | `/health` | Check health semua service bot | - |
 | `/health update` | Update yt-dlp binary | - |
 | `/poll [Tanya],[Opsi]` | Buat Polling WhatsApp | - |
+| `/tosg [Teks/Caption]` | Buat story grup (teks/media, bisa reply media) | Khusus grup |
 | `/say [Teks]` | Text-to-Speech (Auto-Detect) | Max 200 char |
 | `/tr [Lang] [Teks]` | Translate AI (id, en, jp) | - |
 | `/scan [File/URL/Hash]` | VirusTotal Malware Scanner | Max 32MB |
@@ -174,6 +176,7 @@ Gunakan prefix `/` (slash) diikuti oleh perintah:
 │   │   ├── instagram.js   # Instagram downloader (video, photo, carousel)
 │   │   ├── threads.js     # Threads downloader (video, photo, carousel)
 │   │   ├── poll.js        # WhatsApp Poll feature
+│   │   ├── groupstatus.js # Group Story/Status (/tosg)
 │   │   ├── tts.js         # Text-to-Speech (Auto-detect language)
 │   │   ├── translate.js   # AI Translator
 │   │   ├── qr.js          # QR Code Generator

@@ -274,6 +274,24 @@ const COMMANDS = [
         }],
         examples: ['buat polling Makan apa?, Nasi Goreng, Mie Ayam']
     },
+    {
+        name: 'tosg',
+        aliases: [],
+        description: 'Buat story grup',
+        usage: '/tosg [teks/caption]',
+        category: 'Group',
+        public: true,
+        adminOnly: false,
+        dangerous: true,
+        requiresMedia: false,
+        intentGroup: 'group',
+        keywords: [
+            'story grup', 'status grup', 'grup status', 'group status', 'group story',
+            'buat story grup', 'bikin story grup', 'posting story grup', 'tosg'
+        ],
+        args: [],
+        examples: ['/tosg Halo semua', 'reply gambar dengan /tosg']
+    },
 
     // ================= TTS =================
     {
