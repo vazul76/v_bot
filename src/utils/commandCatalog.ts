@@ -395,10 +395,12 @@ const COMMANDS = [
         keywords: [
             'harga bbm', 'harga bensin', 'harga pertalite', 'harga pertamax',
             'harga solar', 'bbm', 'bensin',
-            'cek bbm', 'harga pertamina', 'harga bbm hari ini'
+            'cek bbm', 'harga pertamina', 'harga bbm hari ini',
+            'harga bbm jogja', 'harga bbm yogyakarta', 'harga bbm diy',
+            'harga bensin jogja'
         ],
         args: [{ name: 'provinsi', required: false, type: 'text' }],
-        examples: ['harga bbm di jawa barat', 'harga bensin jogja']
+        examples: ['harga bbm di jawa barat', 'harga bensin jogja', 'harga bbm di yogyakarta']
     },
 
     // ================= TOOLS =================

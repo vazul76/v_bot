@@ -183,6 +183,54 @@ Aturan:
     }
 
     /**
+     * Rekomendasi provinsi untuk /bbm saat input bukan provinsi valid.
+     * Bisa mendeteksi typo maupun kabupaten/kota yang harus diarahkan ke provinsinya.
+     * Return: { province, region, level, reason } atau null.
+     */
+    async suggestBbmProvince(input: any, provinceListText: any) {
+        if (!this.hasAiConfig()) return null;
+
+        const system = `Kamu adalah asisten bot WhatsApp untuk cek harga BBM Pertamina per provinsi.
+
+Daftar provinsi yang didukung (slug: nama):
+${provinceListText}
+
+Tugas:
+- Tentukan provinsi yang paling mungkin dimaksud user dari input berikut.
+- Jika input adalah nama kabupaten/kota/kecamatan, tentukan provinsinya.
+- Jika input adalah typo, singkatan, atau nama lain dari provinsi, tentukan provinsi yang paling mungkin.
+- Jangan mengarang provinsi di luar daftar.
+
+Balas HANYA JSON valid tanpa markdown, format:
+{"province":"slug_provinsi","region":"nama wilayah yang disebut user","level":"provinsi|kabupaten|kota|kecamatan|kelurahan|wilayah","reason":"alasan singkat"}
+Jika tidak yakin atau tidak ada yang cocok, balas:
+{"province":null,"region":null,"level":null,"reason":"..."}`;
+
+        const completion = await this.createCompletionWithFallback({
+            messages: [
+                { role: 'system', content: system },
+                { role: 'user', content: String(input || '').slice(0, 300) }
+            ],
+            temperature: 0,
+            max_tokens: 300
+        });
+
+        const parsed = this.parseJsonLoose(completion.choices?.[0]?.message?.content);
+        if (!parsed || typeof parsed !== 'object') return null;
+
+        const province = parsed.province
+            ? String(parsed.province).replace(/^\/+/, '').trim().toLowerCase()
+            : null;
+
+        return {
+            province,
+            region: parsed.region ? String(parsed.region).trim() : '',
+            level: parsed.level ? String(parsed.level).trim().toLowerCase() : '',
+            reason: parsed.reason ? String(parsed.reason).trim() : ''
+        };
+    }
+
+    /**
      * Help mode: jawab pertanyaan "cara pakai ..." berdasarkan katalog command.
      */
     async answerCommandHelp(text: any, catalogText: any) {

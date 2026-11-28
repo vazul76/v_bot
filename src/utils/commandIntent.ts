@@ -542,7 +542,7 @@ function buildArgPrompt(command: any) {
         return 'Formatnya apa? (base64/url/hex/binary/rot13/html) beserta teksnya.';
     }
     if (name === 'cuaca') return 'Tempatnya mana? (contoh: Tirtoadi, Sleman)';
-    if (name === 'bbm') return 'Provinsi mana? (contoh: Jawa Barat)';
+    if (name === 'bbm') return 'Provinsi mana? (contoh: Jawa Barat, DI Yogyakarta). Ketik /bbm daftar untuk melihat semua provinsi.';
     if (name === 'nslookup') return 'IP atau domain yang mau dicek?';
     if (name === 'qr') return 'Teks atau URL untuk QR code?';
     if (name === 'poll') return 'Format: pertanyaan, opsi1, opsi2';
