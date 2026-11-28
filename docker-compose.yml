@@ -10,12 +10,12 @@ services:
     env_file: .env
     environment:
       - TZ=Asia/Jakarta
+      - NODE_ENV=production
     volumes:
       - ./auth_baileys:/usr/src/app/auth_baileys
       - ./data:/usr/src/app/data
       - ./temp:/usr/src/app/temp
       - ./cookies.txt:/usr/src/app/cookies.txt:ro
-      - ./src:/usr/src/app/src
     logging:
       driver: json-file
       options:

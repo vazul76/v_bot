@@ -3,8 +3,13 @@ npm-debug.log
 .env
 auth_baileys
 temp
+cookies.txt
+data/seen_news.json
+data/last_news.json
 .git
 .github
 .vscode
 dist
 .DS_Store
+
+data/matkul.json

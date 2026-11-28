@@ -1,16 +1,20 @@
 {
   "name": "v-ultimate-bot",
-  "version": "2.5.0",
-  "description": "Multi-purpose WhatsApp Bot with Baileys",
-  "main": "index.js",
+  "version": "3.0.0",
+  "description": "Multi-purpose WhatsApp Bot with Baileys, written in TypeScript",
+  "main": "dist/index.js",
   "scripts": {
-    "start": "node index.js",
-    "dev": "nodemon index.js"
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "dev": "tsx watch src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist"
   },
   "keywords": [
     "whatsapp",
     "baileys",
-    "bot"
+    "bot",
+    "typescript"
   ],
   "author": "vazul76",
   "license": "MIT",
@@ -35,10 +39,23 @@
     "sharp": "^0.32.6"
   },
   "devDependencies": {
-    "nodemon": "^3.0.1"
+    "@types/node": "^26.6.11",
+    "@types/qrcode": "^1.5.6",
+    "@types/qrcode-terminal": "^0.12.2",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
   },
   "engines": {
-    "node": ">=18.0.0",
+    "node": ">=22.0.0",
     "npm": ">=8.0.0"
+  },
+  "allowScripts": {
+    "canvas@2.11.2": true,
+    "@whiskeysockets/baileys@7.0.0-rc14": true,
+    "esbuild@0.28.2": true,
+    "protobufjs@7.6.5": true,
+    "sharp@0.32.6": true,
+    "sharp@0.30.7": true,
+    "yt-dlp-exec@1.0.2": true
   }
 }
