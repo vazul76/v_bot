@@ -1,16 +1,19 @@
 # 🤖 V-Ultimate-Bot
 
-[![Version](https://img.shields.io/badge/version-2.4.0-blue.svg)](https://github.com/vazul76/v_bot)
+[![Version](https://img.shields.io/badge/version-3.0.0-blue.svg)](https://github.com/vazul76/v_bot)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6.svg)](https://www.typescriptlang.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D%2018.x-green.svg)](https://nodejs.org/)
-[![Baileys](https://img.shields.io/badge/Baileys-7.0.0--rc.6-brightgreen.svg)](https://github.com/WhiskeySockets/Baileys)
+[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D%2022.x-green.svg)](https://nodejs.org/)
+[![Baileys](https://img.shields.io/badge/Baileys-7.0.0--rc14-brightgreen.svg)](https://github.com/WhiskeySockets/Baileys)
 
-**V-Ultimate-Bot** adalah WhatsApp Bot Utility yang dibangun dengan **@whiskeysockets/baileys**. Bot ini menggabungkan berbagai fitur canggih mulai dari Sticker Tools, Social Media Downloader (YT, FB, TikTok, IG, Twitter/X, Threads), hingga berbagai utility tools.
+**V-Ultimate-Bot** adalah WhatsApp Bot Utility berbasis **TypeScript** yang dibangun dengan **@whiskeysockets/baileys**. Bot ini menggabungkan berbagai fitur canggih mulai dari Sticker Tools, Social Media Downloader (YT, FB, TikTok, IG, Twitter/X, Threads), hingga berbagai utility tools.
 
-> **🔄 Update v2.4.0**: 
-> - ✅ Tambah `/qr` — QR Code Generator
-> - ✅ Tambah `/nslookup` — IP & DNS Lookup
-> - ✅ Fix `/price` goldprice.org → Yahoo Finance
+> **🔄 Update v3.0.0**:
+> - ✅ Migrasi penuh dari JavaScript ke TypeScript (strict mode, output CommonJS)
+> - ✅ Build baru: `npm run build` → `dist/`, entry point `dist/index.js`
+> - ✅ Docker production diperbaiki: Node.js 22, build TypeScript di dalam image, prune devDependencies
+> - ✅ Script baru: `npm run typecheck`, `npm run dev` (tsx watch)
+> - ✅ Native install scripts (`canvas`, `sharp`, `yt-dlp-exec`, dll.) diamankan untuk npm modern
 
 ---
 
@@ -41,17 +44,24 @@
 - **Group Story (/tosg)**: Posting story/status grup dari teks, gambar, video, atau voice note langsung lewat command di grup.
 - **VirusTotal Scan**: Scan file, URL, atau hash untuk mendeteksi malware menggunakan API VirusTotal.
 
+### 🏫 Informasi
+- **BBM**: Cek harga BBM Pertamina per provinsi.
+
 ### 🔧 Smart System
 - **Health Monitoring**: Automatic health check setiap hari jam 8 pagi untuk semua service (YouTube, TikTok, Instagram, dll). Bot otomatis kirim laporan WA ke admin setiap hari + command manual `/health`.
 - **Offline Filtering**: Bot cerdas yang mengabaikan pesan saat sedang offline untuk mencegah spam penumpukan perintah saat baru startup.
 - **Auto Reconnect**: Otomatis reconnect jika koneksi terputus.
 - **Multi-File Auth State**: Session management yang lebih aman dengan Baileys.
+- **TypeScript Strict Mode**: Seluruh codebase bertipe, build ke CommonJS di folder `dist/`.
+- **Docker Ready**: Multi-stage build Node.js 22, build TypeScript otomatis, dan volume persisten untuk session/data/temp.
 
 ---
 
 ## 🛠️ Technology Stack
 
 - **[@whiskeysockets/baileys](https://github.com/WhiskeySockets/Baileys)** - WhatsApp Web API
+- **[TypeScript](https://www.typescriptlang.org/)** - Bahasa utama project (strict mode, output CommonJS)
+- **[tsx](https://tsx.is/)** - Development runner dengan auto-reload
 - **[yt-dlp](https://github.com/yt-dlp/yt-dlp)** - Universal Video Downloader (YouTube, TikTok, Instagram, Twitter, Facebook)
 - **[BMKG API](https://api.bmkg.go.id/)** - DI Yogyakarta Weather Data (Free, No API Key)
 - **[ip-api.com](https://ip-api.com/)** - IP Geolocation & ISP Info (Free, No API Key)
@@ -67,8 +77,9 @@
 ## 🚀 Instalasi Cepat
 
 ### Prasyarat
-- **Node.js** >= 18.x (LTS version direkomendasikan)
+- **Node.js** >= 22.x (LTS version direkomendasikan)
 - **npm** >= 8.0.0
+- **TypeScript** sudah terpasang sebagai devDependency (tidak perlu install global)
 
 ### Instalasi di Ubuntu/Linux VM
 Jika Anda deploy di Ubuntu/Linux VM, install dependencies berikut terlebih dahulu:
@@ -104,27 +115,51 @@ sudo apt install -y python-is-python3
 
 2. **Instal Dependensi**
    ```bash
-   npm install
+   npm ci
    ```
+
+   > Gunakan `npm install` jika sedang mengembangkan dan mengubah dependency. Untuk deployment, `npm ci` lebih disarankan karena mengikuti `package-lock.json`.
 
    > [!WARNING]
    > **Troubleshooting untuk Ubuntu VM**: Jika `npm install` gagal dengan error pada modul `sharp` atau `canvas`, pastikan semua dependencies sistem sudah terinstall. Untuk sharp, versi yang digunakan adalah `^0.32.6` yang lebih kompatibel dengan berbagai sistem.
 
-3. **Jalankan Bot**
+3. **Build & Jalankan Bot**
    ```bash
+   npm run build
    npm start
    ```
-   
-   Atau untuk development mode dengan auto-reload:
+
+   Atau untuk development mode dengan auto-reload (tanpa build):
    ```bash
    npm run dev
    ```
+
+   Cek tipe TypeScript tanpa menghasilkan file:
+   ```bash
+   npm run typecheck
+   ```
+
+   > [!IMPORTANT]
+   > Project ini sepenuhnya TypeScript. Entry point lama `index.js` sudah tidak ada. Jalankan `npm run build` lalu `npm start` (atau gunakan Docker) agar bot membaca `dist/index.js`.
 
 4. **Scan QR Code**
    Buka WhatsApp di ponsel Anda, pilih "Perangkat Tertaut" (Linked Devices), dan scan QR code yang muncul di terminal.
    
    > [!NOTE]
    > Setelah scan QR pertama kali, kredensial akan disimpan di folder `auth_baileys/`. Bot akan otomatis login di startup berikutnya tanpa perlu scan QR lagi.
+
+### 🐳 Docker (Production)
+
+Setelah melakukan `git pull` di server, build ulang image dan jalankan container:
+
+```bash
+docker compose up -d --build
+docker compose logs -f v_bot
+```
+
+`--build` wajib dipakai karena image harus di-build ulang dari source TypeScript. `docker compose pull` hanya dipakai jika image sudah di-push ke registry.
+
+Volume `auth_baileys/`, `data/`, dan `temp/` tetap tersimpan di host, jadi session dan database tidak hilang saat rebuild.
 
 ---
 
@@ -157,6 +192,9 @@ Gunakan prefix `/` (slash) diikuti oleh perintah:
 | `/say [Teks]` | Text-to-Speech (Auto-Detect) | Max 200 char |
 | `/tr [Lang] [Teks]` | Translate AI (id, en, jp) | - |
 | `/scan [File/URL/Hash]` | VirusTotal Malware Scanner | Max 32MB |
+| `/bbm [Provinsi]` | Cek harga BBM Pertamina per provinsi | - |
+| `/idgrup` | Lihat daftar ID grup yang diikuti bot | Admin |
+| `/test` | Cek server, bot, dan health check | - |
 
 > [!TIP]
 > **Fitur Balasan (Reply):** Kamu bisa membalas (reply) pesan yang berisi link atau teks dengan perintah `/yt`, `/tr`, `/say` dll. tanpa perlu mengetik ulang!
@@ -167,28 +205,35 @@ Gunakan prefix `/` (slash) diikuti oleh perintah:
 
 ```text
 ├── src/
-│   ├── commands/           # Modul fungsionalitas utama
-│   │   ├── sticker.js     # Sticker tools (s, stext, toimg)
-│   │   ├── youtube.js     # YouTube downloader (yt, ytmp3)
-│   │   ├── twitter.js     # Twitter/X media downloader (video & photo)
-│   │   ├── facebook.js    # Facebook media downloader (video & photo)
-│   │   ├── tiktok.js      # TikTok media downloader (video)
-│   │   ├── instagram.js   # Instagram downloader (video, photo, carousel)
-│   │   ├── threads.js     # Threads downloader (video, photo, carousel)
-│   │   ├── poll.js        # WhatsApp Poll feature
-│   │   ├── groupstatus.js # Group Story/Status (/tosg)
-│   │   ├── tts.js         # Text-to-Speech (Auto-detect language)
-│   │   ├── translate.js   # AI Translator
-│   │   ├── qr.js          # QR Code Generator
-│   │   ├── nslookup.js    # IP/Domain Lookup & DNS Info
-│   │   ├── encode.js      # Encode/Decode (base64, url, hex, binary, rot13, html)
-│   │   └── scan.js        # VirusTotal Scanner
-│   ├── utils/             # Helper & Logger utilities
-│   └── bot.js             # Logic utama WhatsApp Bot (Baileys)
+│   ├── commands/           # Modul fungsionalitas utama (.ts)
+│   │   ├── sticker.ts     # Sticker tools (s, stext, toimg)
+│   │   ├── youtube.ts     # YouTube downloader (yt, ytmp3)
+│   │   ├── twitter.ts     # Twitter/X media downloader (video & photo)
+│   │   ├── facebook.ts    # Facebook media downloader (video & photo)
+│   │   ├── tiktok.ts      # TikTok media downloader (video)
+│   │   ├── instagram.ts   # Instagram downloader (video, photo, carousel)
+│   │   ├── threads.ts     # Threads downloader (video, photo, carousel)
+│   │   ├── poll.ts        # WhatsApp Poll feature
+│   │   ├── groupstatus.ts # Group Story/Status (/tosg)
+│   │   ├── tts.ts         # Text-to-Speech (Auto-detect language)
+│   │   ├── translate.ts   # AI Translator
+│   │   ├── qr.ts          # QR Code Generator
+│   │   ├── nslookup.ts    # IP/Domain Lookup & DNS Info
+│   │   ├── encode.ts      # Encode/Decode (base64, url, hex, binary, rot13, html)
+│   │   └── scan.ts        # VirusTotal Scanner
+│   ├── utils/             # Helper & Logger utilities (.ts)
+│   ├── types.ts           # Shared TypeScript types
+│   ├── bot.ts             # Logic utama WhatsApp Bot (Baileys)
+│   └── index.ts           # Entry point aplikasi
+├── dist/                  # Hasil build TypeScript (auto-generated)
 ├── auth_baileys/          # Session & authentication files (auto-generated)
 ├── temp/                  # Penyimpanan sementara file download
-├── index.js               # Entry point aplikasi
+├── Dockerfile             # Multi-stage build Node 22 + TypeScript
+├── docker-compose.yml     # Deployment production
+├── docker-compose.dev.yml # Development container
+├── tsconfig.json          # Konfigurasi TypeScript
 ├── package.json           # Dependencies & Scripts
+├── .env.example           # Contoh environment variables
 └── .env                   # Environment variables (API Keys)
 ```
 
@@ -202,8 +247,14 @@ File `.env` tidak diperlukan untuk fitur dasar. Jika ingin menggunakan fitur tam
 # VirusTotal API Key (Optional - untuk /scan command)
 VT_API_KEY=your_virustotal_api_key_here
 
-# Groq API Key (Optional - untuk /tr translate command)
+# Gemini API Key (Provider utama untuk AI chat / tag bot)
+# Ambil di: https://aistudio.google.com/apikey
+GEMINI_API_KEY=your_gemini_api_key_here
+GEMINI_MODEL=gemini-3.6-flash
+
+# Groq API Key (Cadangan AI chat + dipakai /tr translate)
 GROQ_API_KEY=your_groq_api_key_here
+GROQ_MODEL=openai/gpt-oss-120b
 
 # Admin WhatsApp Number for Health Monitoring (Optional)
 # Format: 628xxxxxxxxxx@s.whatsapp.net
@@ -215,10 +266,20 @@ ADMIN_NUMBER=628xxxxxxxxxx@s.whatsapp.net
 # FB_COOKIES=/path/to/facebook-cookies.txt
 # X_COOKIES=/path/to/x-cookies.txt
 # TT_COOKIES=/path/to/tiktok-cookies.txt
+
+# Level log internal Baileys: silent | debug | trace (Optional)
+BAILEYS_LOG_LEVEL=silent
+
+# Cache media sekali lihat untuk /shows (Optional)
+# VIEW_ONCE_CACHE_TTL_MS=7200000
+# VIEW_ONCE_CACHE_MAX_BYTES=536870912
+# VIEW_ONCE_CACHE_MAX_ENTRIES=200
+# VIEW_ONCE_CACHE_DIR=temp/viewonce
 ```
 
 **Dapatkan API Key gratis:**
 - VirusTotal: [https://www.virustotal.com/gui/my-apikey](https://www.virustotal.com/gui/my-apikey)
+- Gemini: [https://aistudio.google.com/apikey](https://aistudio.google.com/apikey)
 - Groq: [https://console.groq.com/keys](https://console.groq.com/keys)
 
 ### 🍪 Cookies.txt (Optional - untuk stabilitas download)
@@ -247,13 +308,18 @@ Cookies.txt dapat membantu stabilitas download (mis. YouTube 403 atau post yang 
 ## 🔧 Troubleshooting
 
 ### Bot tidak mau login / QR tidak muncul
-- Pastikan Node.js versi >= 18.x
+- Pastikan Node.js versi >= 22.x
 - Hapus folder `auth_baileys/` dan restart bot untuk generate QR baru
 
 ### Error saat npm install
 - Pastikan semua system dependencies sudah terinstall (lihat bagian Instalasi)
 - Untuk error pada `sharp`: pastikan `libvips-dev` sudah terinstall
 - Untuk error pada `canvas`: pastikan `libcairo2-dev` dan dependencies terkait sudah terinstall
+
+### Build TypeScript gagal
+- Pastikan `node_modules` terpasang lengkap dengan `npm ci`
+- Jalankan `npm run typecheck` untuk melihat detail error tipe
+- Pastikan Node.js versi >= 22.x
 
 ### Bot disconnect terus
 - Pastikan koneksi internet stabil
@@ -288,6 +354,16 @@ Proyek ini dilisensikan di bawah **MIT License**. Lihat file [LICENSE](LICENSE) 
 
 ## 📝 Changelog
 
+### v3.0.0 (November 2026)
+- ✅ Migrasi seluruh codebase dari JavaScript/CommonJS ke TypeScript
+- ✅ Strict mode aktif, `npm run typecheck` bersih tanpa error
+- ✅ Output build tetap CommonJS di folder `dist/`
+- ✅ Entry point baru: `src/index.ts` → `dist/index.js`
+- ✅ Script baru: `build`, `start`, `dev` (tsx watch), `typecheck`, `clean`
+- ✅ Docker production: Node.js 22, build TypeScript di builder stage, prune devDependencies
+- ✅ Perbaikan install scripts native (`canvas`, `sharp`, `yt-dlp`, dll.) untuk npm modern
+- ✅ `.dockerignore` tidak lagi membawa cookies, session, atau state runtime ke image
+- ✅ README, struktur proyek, dan panduan deployment diperbarui
 ### v2.4.0 (March 2026)
 - ✅ Tambah command `/qr` — generate QR Code dari teks/URL, dikirim sebagai gambar
 - ✅ Tambah command `/nslookup` — IP geolocation, ISP, ASN + full DNS records (A, AAAA, MX, NS, TXT, CNAME)

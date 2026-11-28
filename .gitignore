@@ -1,6 +1,9 @@
 # Dependency
 node_modules/
 
+# TypeScript build output
+dist/
+
 # WhatsApp Session (PENTING! Jangan di-upload ke GitHub)
 .wwebjs_auth/
 .wwebjs_cache/

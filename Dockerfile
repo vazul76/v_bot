@@ -1,6 +1,7 @@
-FROM node:20-bookworm AS builder
+FROM node:22-bookworm AS builder
 ARG BUILD_ENV=production
-ENV NODE_ENV=${BUILD_ENV}
+# Builder harus memasang devDependencies (typescript/tsx) supaya `npm run build` bisa jalan.
+ENV NODE_ENV=development
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
    ca-certificates wget \
@@ -17,14 +18,13 @@ COPY package*.json ./
 ENV npm_config_build_from_source=false \
     npm_config_ignore_scripts=false \
     SHARP_IGNORE_GLOBAL_LIBVIPS=1
-RUN if [ "$NODE_ENV" = "production" ]; then \
-      npm ci --omit=dev --verbose; \
-    else \
-      npm ci --verbose; \
-    fi
+RUN npm ci --verbose
 COPY . .
+RUN npm run build
+RUN test -f dist/index.js
+RUN if [ "$BUILD_ENV" = "production" ]; then npm prune --omit=dev; fi
 
-FROM node:20-bookworm-slim AS runtime
+FROM node:22-bookworm-slim AS runtime
 ARG BUILD_ENV=production
 ENV NODE_ENV=${BUILD_ENV}
 RUN apt-get update \
