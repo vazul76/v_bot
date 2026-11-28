@@ -34,3 +34,5 @@ Thumbs.db
 
 # Local git worktrees
 .worktrees/
+
+data/matkul.json

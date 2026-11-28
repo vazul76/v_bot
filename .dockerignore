@@ -11,3 +11,5 @@ data/last_news.json
 .vscode
 dist
 .DS_Store
+
+data/matkul.json
