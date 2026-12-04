@@ -34,6 +34,7 @@
 
 ### 🗣️ Utility & Fun
 - **Text-to-Speech (TTS)**: Ubah teks jadi suara Google dengan deteksi bahasa otomatis (Indo, Arab, Jepang).
+- **Video to MP3 (/tomp3)**: Ubah video yang dikirim atau di-reply menjadi audio MP3, langsung dikirim sebagai dokumen audio.
 - **Translate AI (Groq)**: Terjemahkan teks ke berbagai bahasa (Indo, Inggris, Jepang) dengan AI yang natural.
 - **Weather Info (BMKG)**: Cek prakiraan cuaca real-time untuk wilayah DI Yogyakarta dengan data resmi BMKG.
 - **Market Price**: Cek harga crypto populer, komoditas (Gold/Silver), dan IHSG dengan perubahan 24 jam.
@@ -104,6 +105,9 @@ sudo apt install -y \
 
 # Install Python (diperlukan untuk build native modules)
 sudo apt install -y python-is-python3
+
+# Install ffmpeg (diperlukan untuk /ytmp3 dan /tomp3)
+sudo apt install -y ffmpeg
 ```
 
 ### Langkah-langkah
@@ -174,6 +178,7 @@ Gunakan prefix `/` (slash) diikuti oleh perintah:
 | `/toimg` | (Reply Sticker) → Gambar | - |
 | `/ytmp3 [Link]` | Download Audio YouTube (MP3, dikirim sebagai dokumen; nama file mengikuti judul video) | Max 16MB |
 | `/yt [Link]` | Download Video YouTube (MP4) | Max 100MB |
+| `/tomp3` | (Reply/Kirim video) → audio MP3, dikirim sebagai dokumen | Max 16MB |
 | `/fb [Link]` | Download Media Facebook (Video/Foto) | Max 100MB |
 | `/tt [Link]` | Download Video TikTok (foto/slideshow belum didukung) | Max 100MB |
 | `/ig [Link]` | Download Media Instagram (Video/Foto/Carousel) | Max 100MB |
@@ -197,7 +202,7 @@ Gunakan prefix `/` (slash) diikuti oleh perintah:
 | `/test` | Cek server, bot, dan health check | - |
 
 > [!TIP]
-> **Fitur Balasan (Reply):** Kamu bisa membalas (reply) pesan yang berisi link atau teks dengan perintah `/yt`, `/tr`, `/say` dll. tanpa perlu mengetik ulang!
+> **Fitur Balasan (Reply):** Kamu bisa membalas (reply) pesan yang berisi link, teks, atau video dengan perintah `/yt`, `/tr`, `/say`, `/tomp3` dll. tanpa perlu mengetik ulang!
 
 ---
 
@@ -208,6 +213,7 @@ Gunakan prefix `/` (slash) diikuti oleh perintah:
 │   ├── commands/           # Modul fungsionalitas utama (.ts)
 │   │   ├── sticker.ts     # Sticker tools (s, stext, toimg)
 │   │   ├── youtube.ts     # YouTube downloader (yt, ytmp3)
+│   │   ├── tomp3.ts       # Video → MP3 converter (tomp3)
 │   │   ├── twitter.ts     # Twitter/X media downloader (video & photo)
 │   │   ├── facebook.ts    # Facebook media downloader (video & photo)
 │   │   ├── tiktok.ts      # TikTok media downloader (video)

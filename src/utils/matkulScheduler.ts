@@ -2,6 +2,7 @@ import cron from 'node-cron';
 import fs from 'fs';
 import path from 'path';
 import logger from './logger';
+import notifTargets from './notifTargets';
 
 const MATKUL_DB_PATH = path.join(__dirname, '../../data/matkul.json');
 const DAYS_MAP: Record<number, string> = {
@@ -110,9 +111,20 @@ class MatkulScheduler {    eveningSchedulerJob: any;
         return message;
     }
 
-    start(sock: any, adminNumber: any) {
-        if (!sock || !adminNumber) {
-            logger.warn('MatkulScheduler: sock or adminNumber not available');
+    async sendToTargets(sock: any, message: string, targets: string[]) {
+        for (const jid of targets) {
+            try {
+                await sock.sendMessage(jid, { text: message });
+            } catch (error: any) {
+                logger.warn(`MatkulScheduler: gagal kirim ke ${jid}: ${error.message}`);
+            }
+            await new Promise((resolve) => setTimeout(resolve, 1000));
+        }
+    }
+
+    start(sock: any) {
+        if (!sock) {
+            logger.warn('MatkulScheduler: sock not available');
             return;
         }
 
@@ -123,18 +135,19 @@ class MatkulScheduler {    eveningSchedulerJob: any;
                 logger.info('MatkulScheduler: Running daily reminder check at 05:00');
 
                 const reminderMessage = this.formatReminderMessage();
-
-                if (reminderMessage) {
-                    // Send to admin
-                    await sock.sendMessage(adminNumber, {
-                        text: reminderMessage
-                    });
-
-                    logger.info('MatkulScheduler: Morning reminder sent to admin');
-                } else {
+                if (!reminderMessage) {
                     logger.info('MatkulScheduler: No matkul today, no morning reminder sent');
+                    return;
                 }
 
+                const targets = notifTargets.getTargets('matkul');
+                if (targets.length === 0) {
+                    logger.info('MatkulScheduler: No matkul notif target registered, skipping morning reminder');
+                    return;
+                }
+
+                await this.sendToTargets(sock, reminderMessage, targets);
+                logger.info(`MatkulScheduler: Morning reminder sent to ${targets.length} target`);
             } catch (error: any) {
                 logger.error('MatkulScheduler: Error sending morning reminder:', error);
             }
@@ -146,18 +159,19 @@ class MatkulScheduler {    eveningSchedulerJob: any;
                 logger.info('MatkulScheduler: Running evening reminder check at 20:00');
 
                 const eveningReminderMessage = this.formatEveningReminderMessage();
-
-                if (eveningReminderMessage) {
-                    // Send to admin
-                    await sock.sendMessage(adminNumber, {
-                        text: eveningReminderMessage
-                    });
-
-                    logger.info('MatkulScheduler: Evening reminder sent to admin');
-                } else {
+                if (!eveningReminderMessage) {
                     logger.info('MatkulScheduler: No matkul tomorrow, no evening reminder sent');
+                    return;
                 }
 
+                const targets = notifTargets.getTargets('matkul');
+                if (targets.length === 0) {
+                    logger.info('MatkulScheduler: No matkul notif target registered, skipping evening reminder');
+                    return;
+                }
+
+                await this.sendToTargets(sock, eveningReminderMessage, targets);
+                logger.info(`MatkulScheduler: Evening reminder sent to ${targets.length} target`);
             } catch (error: any) {
                 logger.error('MatkulScheduler: Error sending evening reminder:', error);
             }
@@ -178,18 +192,23 @@ class MatkulScheduler {    eveningSchedulerJob: any;
     }
 
     // For testing purposes - send reminder immediately
-    async sendTestReminder(sock: any, adminNumber: any) {
+    async sendTestReminder(sock: any) {
         try {
             const reminderMessage = this.formatReminderMessage();
-            if (reminderMessage) {
-                await sock.sendMessage(adminNumber, {
-                    text: reminderMessage
-                });
-                logger.info('MatkulScheduler: Test reminder sent');
-                return true;
+            if (!reminderMessage) {
+                logger.info('MatkulScheduler: No matkul today for test reminder');
+                return false;
             }
-            logger.info('MatkulScheduler: No matkul today for test reminder');
-            return false;
+
+            const targets = notifTargets.getTargets('matkul');
+            if (targets.length === 0) {
+                logger.info('MatkulScheduler: No matkul notif target registered for test reminder');
+                return false;
+            }
+
+            await this.sendToTargets(sock, reminderMessage, targets);
+            logger.info(`MatkulScheduler: Test reminder sent to ${targets.length} target`);
+            return true;
         } catch (error: any) {
             logger.error('MatkulScheduler: Error sending test reminder:', error);
             return false;

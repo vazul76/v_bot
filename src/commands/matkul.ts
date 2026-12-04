@@ -35,11 +35,18 @@ class MatkulCommand {    commands: CommandDefinition[];
     }
 
     saveMatkul(data: any) {
+        const tempFile = `${MATKUL_DB_PATH}.tmp`;
         try {
-            fs.writeFileSync(MATKUL_DB_PATH, JSON.stringify(data, null, 2), 'utf8');
+            fs.writeFileSync(tempFile, JSON.stringify(data, null, 2), 'utf8');
+            fs.renameSync(tempFile, MATKUL_DB_PATH);
             return true;
         } catch (error: any) {
             logger.error('Error saving matkul database:', error);
+            try {
+                if (fs.existsSync(tempFile)) fs.unlinkSync(tempFile);
+            } catch (_) {
+                // abaikan
+            }
             return false;
         }
     }
@@ -139,7 +146,12 @@ class MatkulCommand {    commands: CommandDefinition[];
             };
 
             matkulList.push(newMatkul);
-            this.saveMatkul(matkulList);
+            if (!this.saveMatkul(matkulList)) {
+                await helpers.reactError(sock, msg);
+                return helpers.replyWithTyping(sock, msg,
+                    'Gagal menyimpan jadwal matkul ke data/matkul.json.\n\nData TIDAK tersimpan, coba lagi.'
+                );
+            }
 
             await helpers.reactSuccess(sock, msg);
             const responseText = `Matkul berhasil ditambahkan.\n\n` +
@@ -234,7 +246,12 @@ class MatkulCommand {    commands: CommandDefinition[];
             const deletedMatkul = matkulList[originalIndex];
             
             matkulList.splice(originalIndex, 1);
-            this.saveMatkul(matkulList);
+            if (!this.saveMatkul(matkulList)) {
+                await helpers.reactError(sock, msg);
+                return helpers.replyWithTyping(sock, msg,
+                    'Gagal menyimpan perubahan ke data/matkul.json.\n\nData TIDAK tersimpan, coba lagi.'
+                );
+            }
 
             await helpers.reactSuccess(sock, msg);
             const responseText = `Matkul berhasil dihapus.\n\n` +
@@ -266,7 +283,12 @@ class MatkulCommand {    commands: CommandDefinition[];
             }
 
             const count = matkulList.length;
-            this.saveMatkul([]);
+            if (!this.saveMatkul([])) {
+                await helpers.reactError(sock, msg);
+                return helpers.replyWithTyping(sock, msg,
+                    'Gagal menyimpan perubahan ke data/matkul.json.\n\nData TIDAK terhapus, coba lagi.'
+                );
+            }
 
             await helpers.reactSuccess(sock, msg);
             const responseText = `Semua matkul berhasil dihapus.\n\n` +

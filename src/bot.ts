@@ -19,6 +19,7 @@ import helpers from './utils/helpers';
 import healthChecker from './utils/healthChecker';
 import autoUpdater from './utils/autoUpdater';
 import newsMonitor from './utils/newsMonitor';
+import priceMonitor from './utils/priceMonitor';
 import catalog from './utils/commandCatalog';
 import pendingActions from './utils/pendingActions';
 import intent from './utils/commandIntent';
@@ -29,6 +30,7 @@ import viewOnceCache from './utils/viewOnceCache';
 import stickerCommand from './commands/sticker';
 import showsCommand from './commands/shows';
 import youtubeCommand from './commands/youtube';
+import tomp3Command from './commands/tomp3';
 import facebookCommand from './commands/facebook';
 import tiktokCommand from './commands/tiktok';
 import instagramCommand from './commands/instagram';
@@ -53,6 +55,7 @@ import groupStatusCommand from './commands/groupstatus';
 import askCommand from './commands/ask';
 import matkulCommand from './commands/matkul';
 import threadsCommand from './commands/threads';
+import notifCommand from './commands/notif';
 
 // Schedulers
 import matkulScheduler from './utils/matkulScheduler';
@@ -77,11 +80,12 @@ class WABot {
     registerCommands(): void {
         // Collect all commands from command modules
         const modules = [
-            stickerCommand, showsCommand, youtubeCommand, facebookCommand, tiktokCommand,
+            stickerCommand, showsCommand, youtubeCommand, tomp3Command, facebookCommand, tiktokCommand,
             instagramCommand, twitterCommand, pollCommand, ttsCommand,
             translateCommand, scanCommand, weatherCommand, testCommand,
             priceCommand, bbmCommand, imsakiyahCommand, qrCommand, nslookupCommand, encodeCommand, cleanuinCommand, newsuinCommand,
-            newsfstCommand, idgrupCommand, groupStatusCommand, matkulCommand, threadsCommand
+            newsfstCommand, idgrupCommand, groupStatusCommand, matkulCommand, threadsCommand,
+            notifCommand
         ];
 
         modules.forEach((module: any) => {
@@ -174,8 +178,8 @@ class WABot {
                 // Start auto-updater (00:00 WIB every day)
                 autoUpdater.start('0 0 * * *');
 
-                // Start matkul scheduler (reminder at 05:00 every day)
-                matkulScheduler.start(this.sock, this.adminNumber);
+                // Start matkul scheduler (reminder at 05:00 & 20:00, target via /setnotif matkul)
+                matkulScheduler.start(this.sock);
 
                 // Start news monitor (every 5 hours = 300 minutes)
                 if (this.adminNumber) {
@@ -184,6 +188,9 @@ class WABot {
                 } else {
                     logger.warn('ADMIN_NUMBER not set in .env, news monitoring disabled');
                 }
+
+                // Start BTC price notif monitor (target diatur via /setnotif)
+                priceMonitor.start(this.sock);
             }
 
             // Disconnected
@@ -218,6 +225,13 @@ class WABot {
                     newsMonitor.stop();
                 } catch (e: any) {
                     logger.warn('Error stopping news monitor on disconnect:', e.message);
+                }
+
+                // Stop BTC price notif monitor on disconnect
+                try {
+                    priceMonitor.stop();
+                } catch (e: any) {
+                    logger.warn('Error stopping BTC price monitor on disconnect:', e.message);
                 }
                 if (statusCode) {
                     logger.warn(`Disconnect status code: ${statusCode}`);
@@ -796,7 +810,11 @@ class WABot {
      * Tampilkan saran satu command + siapkan pending action.
      */
     async presentSuggestion(msg: Msg, ctx: ConversationContext, commandDef: CatalogCommand, args: string, source: string = 'rule'): Promise<void> {
-        if (!commandDef || !commandDef.public || commandDef.adminOnly || commandDef.dangerous) {
+        const isAdminCmd = Boolean(commandDef && (commandDef.adminOnly || !commandDef.public));
+        if (!commandDef || commandDef.dangerous) {
+            return;
+        }
+        if (isAdminCmd && !ctx.scope.includePrivate) {
             return;
         }
 
@@ -853,6 +871,12 @@ class WABot {
 
         if (validationError) {
             text += `\n\n${validationError}`;
+        }
+
+        // Command admin: tampilkan saran, tapi jangan tawarkan auto-jalan.
+        if (isAdminCmd) {
+            await helpers.replyWithTyping(this.sock, msg, `${text}\n\nCommand ini hanya untuk admin. Ketik command-nya manual ya.`);
+            return;
         }
 
         if (needsArg) {
@@ -1015,9 +1039,11 @@ class WABot {
     async handleCommandIntent(msg: Msg, text: string, ctx: ConversationContext): Promise<boolean> {
         if (!text) return false;
 
+        const allowPrivate = Boolean(ctx.scope.includePrivate);
         const threshold = ctx.isGroup ? 0.6 : 0.7;
         let matches = intent.matchCommands(text, {
-            executableOnly: true,
+            executableOnly: !allowPrivate,
+            includePrivate: allowPrivate,
             threshold
         });
 
@@ -1031,16 +1057,16 @@ class WABot {
             const cached = intent.getCachedAiResult(ctx.scope, text);
 
             if (cached) {
-                matches = this.matchesFromAiResult(cached, text);
+                matches = this.matchesFromAiResult(cached, text, allowPrivate);
             } else {
                 try {
                     intent.markAiCall(ctx.chatId);
-                    const catalogText = catalog.buildAiCatalogText(ctx.scope, { executableOnly: true });
+                    const catalogText = catalog.buildAiCatalogText(ctx.scope, { executableOnly: !allowPrivate });
                     const result = await askCommand.classifyCommandIntent(text, catalogText);
 
                     if (result) {
                         intent.setCachedAiResult(ctx.scope, text, result);
-                        matches = this.matchesFromAiResult(result, text);
+                        matches = this.matchesFromAiResult(result, text, allowPrivate);
                     }
                 } catch (error: any) {
                     logger.warn(`AI intent gagal: ${error.message}`);
@@ -1052,9 +1078,7 @@ class WABot {
 
         if (matches.length === 0) return false;
 
-        matches = matches.filter(({ command }: any) =>
-            command.public && !command.adminOnly && !command.dangerous
-        );
+        matches = matches.filter(({ command }: any) => this.canSuggestCommand(command, allowPrivate));
 
         if (matches.length === 0) return false;
 
@@ -1067,13 +1091,24 @@ class WABot {
         return true;
     }
 
-    matchesFromAiResult(result: any, text: string): any[] {
+    /**
+     * Command boleh disarankan? Command publik/non-admin selalu boleh;
+     * command admin/privat hanya boleh saat includePrivate (admin di DM).
+     * Command dangerous tidak pernah disarankan.
+     */
+    canSuggestCommand(command: any, allowPrivate = false): boolean {
+        if (!command || command.dangerous) return false;
+        if (command.public && !command.adminOnly) return true;
+        return allowPrivate;
+    }
+
+    matchesFromAiResult(result: any, text: string, allowPrivate = false): any[] {
         if (!result || !result.command) return [];
         if (Number(result.confidence) < 0.7) return [];
 
         const commandDef = catalog.findCommand(result.command);
         if (!commandDef) return [];
-        if (!commandDef.public || commandDef.adminOnly || commandDef.dangerous) return [];
+        if (!this.canSuggestCommand(commandDef, allowPrivate)) return [];
 
         const args = result.args
             ? String(result.args).trim()

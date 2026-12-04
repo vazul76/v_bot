@@ -695,6 +695,15 @@ function matchCommands(text: any, options: any = {}) {
             score -= 0.1;
         }
 
+        // Disambiguasi /ytmp3 (link) vs /tomp3 (video yang dikirim/reply).
+        // Konversi video lokal tanpa link harus mengarah ke /tomp3.
+        if (!url &&
+            /\b(video|vidio|vid)\b/.test(normText) &&
+            /\b(ubah|convert|konversi|jadikan|jadiin|ekstrak|ambil)\b/.test(normText)) {
+            if (command.name === 'ytmp3') score -= 0.25;
+            if (command.name === 'tomp3') score += 0.15;
+        }
+
         if (host && command.urlHosts?.length) {
             if (hostMatches(host, command.urlHosts)) {
                 // Link yang cocok adalah bukti kuat, tapi tetap kalah dari keyword

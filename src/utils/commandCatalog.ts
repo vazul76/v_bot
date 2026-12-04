@@ -497,6 +497,30 @@ const COMMANDS = [
         ],
         examples: ['decode base64 SGVsbG8h']
     },
+    {
+        name: 'tomp3',
+        aliases: [],
+        description: 'Video → audio MP3',
+        usage: '/tomp3',
+        category: 'Tools',
+        public: true,
+        adminOnly: false,
+        dangerous: false,
+        requiresMedia: true,
+        mediaTypes: ['video'],
+        intentGroup: 'audio-convert',
+        keywords: [
+            'video jadi mp3', 'ubah video ke mp3', 'convert video ke mp3',
+            'video to mp3', 'ekstrak audio', 'ambil audio video',
+            'video ke audio', 'jadiin mp3', 'tomp3', 'video jadi audio',
+            'ubah video jadi audio', 'convert video ke audio'
+        ],
+        args: [],
+        examples: [
+            'ubah video ini jadi mp3',
+            'ekstrak audio dari video ini'
+        ]
+    },
 
     // ================= PRIVATE / ADMIN =================
     {
@@ -679,6 +703,72 @@ const COMMANDS = [
         keywords: ['cek status bot', 'status server', 'test bot'],
         args: [],
         examples: ['cek status bot']
+    },
+    {
+        name: 'setnotif',
+        aliases: [],
+        description: 'Atur target notifikasi (btc/matkul)',
+        usage: '/setnotif <btc|matkul> <nomor|id-grup>',
+        category: 'Admin',
+        public: false,
+        adminOnly: true,
+        dangerous: false,
+        requiresMedia: false,
+        intentGroup: 'admin',
+        keywords: ['setnotif', 'atur notif', 'notif btc', 'notif matkul', 'target notif', 'tambah notif', 'daftar notif'],
+        args: [
+            { name: 'jenis', required: true, type: 'text' },
+            { name: 'target', required: true, type: 'text' }
+        ],
+        examples: ['/setnotif btc 6281234567890', '/setnotif matkul 1203630xxxxxxxx@g.us']
+    },
+    {
+        name: 'removenotif',
+        aliases: [],
+        description: 'Hapus target notifikasi (btc/matkul)',
+        usage: '/removenotif <btc|matkul> <nomor|id-grup>',
+        category: 'Admin',
+        public: false,
+        adminOnly: true,
+        dangerous: false,
+        requiresMedia: false,
+        intentGroup: 'admin',
+        keywords: ['removenotif', 'hapus notif', 'hapus target notif', 'remove notif', 'berhenti notif'],
+        args: [
+            { name: 'jenis', required: true, type: 'text' },
+            { name: 'target', required: true, type: 'text' }
+        ],
+        examples: ['/removenotif btc 6281234567890', '/removenotif matkul 6281234567890']
+    },
+    {
+        name: 'notiftarget',
+        aliases: [],
+        description: 'Lihat target notifikasi (btc/matkul)',
+        usage: '/notiftarget [btc|matkul]',
+        category: 'Admin',
+        public: false,
+        adminOnly: true,
+        dangerous: false,
+        requiresMedia: false,
+        intentGroup: 'admin',
+        keywords: ['notiftarget', 'daftar target notif', 'list notif', 'lihat target notif', 'target notif btc', 'target notif matkul'],
+        args: [],
+        examples: ['/notiftarget btc', '/notiftarget matkul']
+    },
+    {
+        name: 'notif',
+        aliases: [],
+        description: 'Bantuan command notifikasi',
+        usage: '/notif',
+        category: 'Admin',
+        public: false,
+        adminOnly: true,
+        dangerous: false,
+        requiresMedia: false,
+        intentGroup: 'admin',
+        keywords: ['notif', 'bantuan notif', 'cara notif', 'command notif', 'atur notifikasi'],
+        args: [],
+        examples: ['/notif']
     }
 ];
 

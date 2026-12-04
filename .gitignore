@@ -36,3 +36,7 @@ Thumbs.db
 .worktrees/
 
 data/matkul.json
+
+# Runtime notif state (auto-generated, jangan commit data terisi)
+data/notif_targets.json
+data/price_notif.json
