@@ -35,9 +35,11 @@
 ### 🗣️ Utility & Fun
 - **Text-to-Speech (TTS)**: Ubah teks jadi suara Google dengan deteksi bahasa otomatis (Indo, Arab, Jepang).
 - **Video to MP3 (/tomp3)**: Ubah video yang dikirim atau di-reply menjadi audio MP3, langsung dikirim sebagai dokumen audio.
+- **AI Chat**: Chat bebas lewat DM atau tag bot di grup, dengan fallback Gemini → Groq.
 - **Translate AI (Groq)**: Terjemahkan teks ke berbagai bahasa (Indo, Inggris, Jepang) dengan AI yang natural.
 - **Weather Info (BMKG)**: Cek prakiraan cuaca real-time untuk wilayah DI Yogyakarta dengan data resmi BMKG.
 - **Market Price**: Cek harga crypto populer, komoditas (Gold/Silver), dan IHSG dengan perubahan 24 jam.
+- **BTC Price Alert**: Notifikasi otomatis saat harga BTC bergerak minimal $1.000 dari notif terakhir, menampilkan harga USD dan Rp. Target diatur admin lewat `/setnotif btc`.
 - **QR Code Generator**: Buat QR Code dari teks atau URL apapun, langsung dikirim sebagai gambar.
 - **IP & DNS Lookup**: Cek info geolokasi IP, ISP, ASN, dan DNS records (A, MX, NS, TXT, CNAME) untuk IP atau domain.
 - **Encode / Decode**: Konversi teks dengan 6 format: Base64, URL, Hex, Binary, ROT13, HTML Entity.
@@ -66,7 +68,7 @@
 - **[yt-dlp](https://github.com/yt-dlp/yt-dlp)** - Universal Video Downloader (YouTube, TikTok, Instagram, Twitter, Facebook)
 - **[BMKG API](https://api.bmkg.go.id/)** - DI Yogyakarta Weather Data (Free, No API Key)
 - **[ip-api.com](https://ip-api.com/)** - IP Geolocation & ISP Info (Free, No API Key)
-- **[Groq SDK](https://groq.com/)** - AI Translation (Llama 3.3)
+- **[Groq SDK](https://groq.com/)** - AI chat fallback & translation
 - **[wa-sticker-formatter](https://github.com/AlenSaito1/wa-sticker-formatter)** - Sticker Creator
 - **[canvas](https://github.com/Automattic/node-canvas)** - Image Processing
 - **[sharp](https://github.com/lovell/sharp)** - High Performance Image Processing
@@ -176,9 +178,9 @@ Gunakan prefix `/` (slash) diikuti oleh perintah:
 | `/s` | Gambar → Sticker | - |
 | `/stext [Teks]` | Gambar → Sticker + Teks | - |
 | `/toimg` | (Reply Sticker) → Gambar | - |
-| `/ytmp3 [Link]` | Download Audio YouTube (MP3, dikirim sebagai dokumen; nama file mengikuti judul video) | Max 16MB |
+| `/ytmp3 [Link]` | Download Audio YouTube (MP3, dikirim sebagai dokumen; nama file mengikuti judul video) | Max 25MB |
 | `/yt [Link]` | Download Video YouTube (MP4) | Max 100MB |
-| `/tomp3` | (Reply/Kirim video) → audio MP3, dikirim sebagai dokumen | Max 16MB |
+| `/tomp3` | (Reply/Kirim video) → audio MP3, dikirim sebagai dokumen | Max 25MB |
 | `/fb [Link]` | Download Media Facebook (Video/Foto) | Max 100MB |
 | `/tt [Link]` | Download Video TikTok (foto/slideshow belum didukung) | Max 100MB |
 | `/ig [Link]` | Download Media Instagram (Video/Foto/Carousel) | Max 100MB |
@@ -200,6 +202,9 @@ Gunakan prefix `/` (slash) diikuti oleh perintah:
 | `/bbm [Provinsi]` | Cek harga BBM Pertamina per provinsi | - |
 | `/idgrup` | Lihat daftar ID grup yang diikuti bot | Admin |
 | `/test` | Cek server, bot, dan health check | - |
+
+> [!NOTE]
+> **Antrian media:** Proses `/yt`, `/ytmp3`, `/tomp3`, `/fb`, `/ig`, `/tt`, `/th`, `/twitter`, `/s`, `/stext`, `/toimg`, dan `/shows` dibatasi **2 proses bersamaan** (bisa diatur lewat `MEDIA_QUEUE_CONCURRENCY`). Permintaan lain masuk antrian; bila antrian penuh, bot akan meminta coba lagi beberapa saat.
 
 > [!TIP]
 > **Fitur Balasan (Reply):** Kamu bisa membalas (reply) pesan yang berisi link, teks, atau video dengan perintah `/yt`, `/tr`, `/say`, `/tomp3` dll. tanpa perlu mengetik ulang!
@@ -276,14 +281,22 @@ ADMIN_NUMBER=628xxxxxxxxxx@s.whatsapp.net
 # Level log internal Baileys: silent | debug | trace (Optional)
 BAILEYS_LOG_LEVEL=silent
 
+# Antrian proses media berat (Optional)
+# MEDIA_QUEUE_CONCURRENCY=2
+# MEDIA_QUEUE_MAX_PENDING=10
+
 # Cache media sekali lihat untuk /shows (Optional)
 # VIEW_ONCE_CACHE_TTL_MS=7200000
 # VIEW_ONCE_CACHE_MAX_BYTES=536870912
 # VIEW_ONCE_CACHE_MAX_ENTRIES=200
 # VIEW_ONCE_CACHE_DIR=temp/viewonce
+
+# Notifikasi harga BTC (Optional)
+# PRICE_ALERT_INTERVAL_MINUTES=15
+# PRICE_ALERT_THRESHOLD_USD=1000
 ```
 
-**Dapatkan API Key gratis:**
+**Dapatkan API Key:**
 - VirusTotal: [https://www.virustotal.com/gui/my-apikey](https://www.virustotal.com/gui/my-apikey)
 - Gemini: [https://aistudio.google.com/apikey](https://aistudio.google.com/apikey)
 - Groq: [https://console.groq.com/keys](https://console.groq.com/keys)

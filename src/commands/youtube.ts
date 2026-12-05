@@ -12,7 +12,7 @@ class YouTubeDownloader {    commands: CommandDefinition[];
 
     constructor() {
         this.tempDir = path.join(__dirname, '../../temp');
-        this.maxAudioSize = 16 * 1024 * 1024;
+        this.maxAudioSize = 25 * 1024 * 1024;
         this.maxVideoSize = 100 * 1024 * 1024;
 
         this.commands = [
@@ -100,7 +100,7 @@ class YouTubeDownloader {    commands: CommandDefinition[];
             if (stats.size > this.maxAudioSize) {
                 logger.warn('File terlalu besar');
                 await helpers.reactError(sock, msg);
-                return helpers.replyWithTyping(sock, msg, `Audio terlalu besar (${(stats.size / 1024 / 1024).toFixed(2)}MB).\n\nLimit: 16MB untuk audio.`);
+                return helpers.replyWithTyping(sock, msg, `Audio terlalu besar (${(stats.size / 1024 / 1024).toFixed(2)}MB).\n\nLimit: ${Math.round(this.maxAudioSize / 1024 / 1024)}MB untuk audio.`);
             }
 
             const audioBuffer = fs.readFileSync(tempFilePath);

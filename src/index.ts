@@ -1,6 +1,8 @@
+// Load .env paling awal agar env yang dibaca saat modul di-import
+// (mis. MEDIA_QUEUE_CONCURRENCY) sudah tersedia.
+import './config';
 import WABot from './bot';
 import logger from './utils/logger';
-import './config';
 
 const bot = new WABot();
 

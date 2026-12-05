@@ -17,8 +17,8 @@ class ToMp3Command {
 
     constructor() {
         this.tempDir = path.join(__dirname, '../../temp');
-        this.maxInputSize = 16 * 1024 * 1024;
-        this.maxAudioSize = 16 * 1024 * 1024;
+        this.maxInputSize = 25 * 1024 * 1024;
+        this.maxAudioSize = 25 * 1024 * 1024;
 
         this.commands = [
             { name: 'tomp3', method: 'convertToMp3', description: 'Video → MP3' }
@@ -103,6 +103,10 @@ class ToMp3Command {
         return `${(bytes / 1024 / 1024).toFixed(2)}MB`;
     }
 
+    formatLimit(bytes: number): string {
+        return `${Math.round(bytes / 1024 / 1024)}MB`;
+    }
+
     usageText(): string {
         return [
             'Format: /tomp3',
@@ -112,7 +116,7 @@ class ToMp3Command {
             '• Atau reply video dengan /tomp3',
             '',
             'Hasil dikirim sebagai dokumen audio MP3.',
-            'Limit: 16MB.'
+            `Limit: ${this.formatLimit(this.maxInputSize)}.`
         ].join('\n');
     }
 
@@ -195,7 +199,7 @@ class ToMp3Command {
                 return helpers.replyWithTyping(
                     sock,
                     msg,
-                    `Video terlalu besar (${this.formatSize(declaredSize)}).\n\nLimit video: 16MB.\n\nCoba video yang lebih pendek atau kompres dulu.`
+                    `Video terlalu besar (${this.formatSize(declaredSize)}).\n\nLimit video: ${this.formatLimit(this.maxInputSize)}.\n\nCoba video yang lebih pendek atau kompres dulu.`
                 );
             }
 
@@ -219,7 +223,7 @@ class ToMp3Command {
                 return helpers.replyWithTyping(
                     sock,
                     msg,
-                    `Video terlalu besar (${size}).\n\nLimit video: 16MB.\n\nCoba video yang lebih pendek atau kompres dulu.`
+                    `Video terlalu besar (${size}).\n\nLimit video: ${this.formatLimit(this.maxInputSize)}.\n\nCoba video yang lebih pendek atau kompres dulu.`
                 );
             }
 
@@ -245,7 +249,7 @@ class ToMp3Command {
                 return helpers.replyWithTyping(
                     sock,
                     msg,
-                    `Audio terlalu besar (${this.formatSize(audioBuffer.length)}).\n\nLimit: 16MB untuk audio.\n\nCoba video yang lebih pendek.`
+                    `Audio terlalu besar (${this.formatSize(audioBuffer.length)}).\n\nLimit: ${this.formatLimit(this.maxAudioSize)} untuk audio.\n\nCoba video yang lebih pendek.`
                 );
             }
 

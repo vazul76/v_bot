@@ -4,15 +4,17 @@ import logger from '../utils/logger';
 import helpers from '../utils/helpers';
 import config from '../config';
 
-class TranslateCommand {    commands: CommandDefinition[];
+class TranslateCommand {
+    commands: CommandDefinition[];
     groq: any;
     langMap: any;
-    modelCandidates: any;
+    modelCandidates: string[];
 
     constructor() {
-        this.groq = new Groq({
-            apiKey: config.groqApiKey ?? undefined
-        });
+        // Groq SDK melempar error kalau apiKey kosong, jadi hanya dibuat saat key tersedia.
+        this.groq = config.groqApiKey
+            ? new Groq({ apiKey: config.groqApiKey })
+            : null;
 
         this.modelCandidates = [
             config.groqModel,
@@ -36,6 +38,10 @@ class TranslateCommand {    commands: CommandDefinition[];
     }
 
     async createCompletionWithFallback(payload: any) {
+        if (!this.groq) {
+            throw new Error('GROQ_API_KEY belum dikonfigurasi.');
+        }
+
         let lastError = null;
 
         for (const model of this.modelCandidates) {

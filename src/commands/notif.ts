@@ -83,7 +83,7 @@ class NotifCommand {
             '  Lihat daftar target. Tanpa fitur = ringkasan semua.',
             '',
             'Keterangan fitur:',
-            '  btc    = notifikasi perubahan harga BTC.',
+            '  btc    = notifikasi harga BTC saat bergerak minimal $1.000 dari notif terakhir.',
             '  matkul = reminder jadwal matkul (05:00 dan 20:00).',
             '',
             'Catatan:',
@@ -146,7 +146,7 @@ class NotifCommand {
             ];
 
             if (feature === 'btc') {
-                lines.push(`Notif dicek tiap ${priceMonitor.intervalMinutes} menit, dikirim saat perubahan >= ${priceMonitor.thresholdPercent}%.`);
+                lines.push(`Notif dicek tiap ${priceMonitor.intervalMinutes} menit, dikirim saat harga bergerak >= $${priceMonitor.thresholdUsd.toLocaleString('en-US')} dari notif terakhir.`);
             } else {
                 lines.push('Reminder matkul dikirim pukul 05:00 dan 20:00 WIB.');
             }
@@ -268,7 +268,7 @@ class NotifCommand {
             }
 
             if (!requested) {
-                lines.push(`Ambang BTC: ${priceMonitor.thresholdPercent}% | Interval: ${priceMonitor.intervalMinutes} menit`);
+                lines.push(`Ambang BTC: $${priceMonitor.thresholdUsd.toLocaleString('en-US')} | Interval: ${priceMonitor.intervalMinutes} menit`);
             }
 
             if (!isGroup) await helpers.reactSuccess(sock, msg);

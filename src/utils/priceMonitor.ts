@@ -6,20 +6,28 @@ import logger from './logger';
 import notifTargets from './notifTargets';
 
 const COINGECKO_URL = 'https://api.coingecko.com/api/v3/simple/price';
-const DEFAULT_THRESHOLD_PERCENT = 1;
+const DEFAULT_THRESHOLD_USD = 1000;
 const DEFAULT_INTERVAL_MINUTES = 15;
 
 type PriceState = {
     baselinePrice: number | null;
 };
 
+type BtcQuote = {
+    usd: number;
+    idr: number | null;
+};
+
 /**
- * Monitor harga BTC untuk notifikasi perubahan harga.
+ * Monitor harga BTC untuk notifikasi harga.
  *
  * - Target diambil dari `data/notif_targets.json` (fitur `btc`).
  * - Polling tiap `PRICE_ALERT_INTERVAL_MINUTES` (default 15 menit).
- * - Notif dikirim bila perubahan dari harga notif terakhir
- *   >= `PRICE_ALERT_THRESHOLD_PERCENT` (default 1%).
+ * - Notif dikirim bila harga bergerak minimal `PRICE_ALERT_THRESHOLD_USD`
+ *   (default 1000 USD) dari harga notif terakhir. Jika belum sampai ambang,
+ *   baseline tidak diubah sehingga pengecekan berikutnya tetap dibandingkan
+ *   dengan harga notif terakhir.
+ * - Harga USD dan Rp diambil sekaligus dari CoinGecko.
  * - Semua pesan tanpa emoji agar seragam di pribadi dan grup.
  *
  * Catatan: baseline harga disimpan terpisah di `data/price_notif.json`
@@ -32,14 +40,14 @@ class PriceMonitor {
     stateFile: string;
     baselinePrice: number | null = null;
     lastPrice: number | null = null;
-    thresholdPercent: number;
+    thresholdUsd: number;
     intervalMinutes: number;
     legacyTargets: string[] = [];
 
     constructor() {
         this.dataDir = path.join(__dirname, '../../data');
         this.stateFile = path.join(this.dataDir, 'price_notif.json');
-        this.thresholdPercent = this.readNumberEnv('PRICE_ALERT_THRESHOLD_PERCENT', DEFAULT_THRESHOLD_PERCENT);
+        this.thresholdUsd = this.readNumberEnv('PRICE_ALERT_THRESHOLD_USD', DEFAULT_THRESHOLD_USD);
         this.intervalMinutes = this.readNumberEnv('PRICE_ALERT_INTERVAL_MINUTES', DEFAULT_INTERVAL_MINUTES);
 
         if (!fs.existsSync(this.dataDir)) {
@@ -120,7 +128,7 @@ class PriceMonitor {
         this.sock = sock;
         this.stop();
 
-        logger.info(`Starting BTC price monitor (every ${this.intervalMinutes} min, threshold ${this.thresholdPercent}%)`);
+        logger.info(`Starting BTC price monitor (every ${this.intervalMinutes} min, threshold $${this.thresholdUsd})`);
 
         // Pengecekan periodik. Pengecekan pertama menunggu satu interval agar
         // tidak memicu notifikasi tepat saat bot baru terhubung.
@@ -147,11 +155,18 @@ class PriceMonitor {
         }
     }
 
-    async fetchBtcPrice(): Promise<number | null> {
-        const url = `${COINGECKO_URL}?ids=bitcoin&vs_currencies=usd`;
+    async fetchBtcPrice(): Promise<BtcQuote | null> {
+        const url = `${COINGECKO_URL}?ids=bitcoin&vs_currencies=usd,idr`;
         const response = await axios.get(url, { timeout: 10000 });
-        const price = response?.data?.bitcoin?.usd;
-        return typeof price === 'number' && Number.isFinite(price) ? price : null;
+        const data = response?.data?.bitcoin;
+        const usd = data?.usd;
+
+        if (typeof usd !== 'number' || !Number.isFinite(usd)) {
+            return null;
+        }
+
+        const idr = typeof data?.idr === 'number' && Number.isFinite(data.idr) ? data.idr : null;
+        return { usd, idr };
     }
 
     async checkPrice(): Promise<void> {
@@ -160,19 +175,20 @@ class PriceMonitor {
         const targets = this.getBtcTargets();
         if (targets.length === 0) return;
 
-        let price: number | null = null;
+        let quote: BtcQuote | null = null;
         try {
-            price = await this.fetchBtcPrice();
+            quote = await this.fetchBtcPrice();
         } catch (error: any) {
             logger.warn('Failed to fetch BTC price for notif:', error.message);
             return;
         }
 
-        if (price === null) {
+        if (!quote) {
             logger.warn('BTC price response invalid, skipping notif check');
             return;
         }
 
+        const price = quote.usd;
         this.lastPrice = price;
 
         // Baseline belum ada: tetapkan diam-diam tanpa notif.
@@ -183,15 +199,15 @@ class PriceMonitor {
             return;
         }
 
-        const changePercent = ((price - this.baselinePrice) / this.baselinePrice) * 100;
-        if (Math.abs(changePercent) < this.thresholdPercent) return;
+        const changeUsd = price - this.baselinePrice;
+        if (Math.abs(changeUsd) < this.thresholdUsd) return;
 
-        const message = this.formatMessage(price, changePercent);
+        const message = this.formatMessage(price, quote.idr);
         await this.sendToTargets(message, targets);
 
         this.baselinePrice = price;
         this.saveState();
-        logger.success(`BTC alert dikirim (${changePercent.toFixed(2)}%)`);
+        logger.success(`BTC alert dikirim (perubahan $${changeUsd.toFixed(2)})`);
     }
 
     async sendToTargets(message: string, targets: string[]): Promise<void> {
@@ -209,23 +225,35 @@ class PriceMonitor {
 
     /**
      * Format pesan tanpa emoji agar seragam untuk pribadi dan grup.
+     * Perubahan harga tidak ditampilkan karena polling tidak realtime.
      */
-    formatMessage(price: number, changePercent: number): string {
-        const direction = changePercent >= 0 ? 'naik' : 'turun';
-        const sign = changePercent >= 0 ? '+' : '-';
-        const absPercent = Math.abs(changePercent).toFixed(2);
-        const priceText = new Intl.NumberFormat('en-US', {
+    formatMessage(priceUsd: number, priceIdr: number | null): string {
+        const lines = [
+            'BTC PRICE ALERT',
+            `Harga      : ${this.formatUsd(priceUsd)}`
+        ];
+
+        if (priceIdr !== null) {
+            lines.push(`Harga (Rp) : ${this.formatIdr(priceIdr)}`);
+        }
+
+        lines.push(`Waktu      : ${this.formatWib()}`);
+        return lines.join('\n');
+    }
+
+    formatUsd(value: number): string {
+        return new Intl.NumberFormat('en-US', {
             style: 'currency',
             currency: 'USD',
             maximumFractionDigits: 2
-        }).format(price);
+        }).format(value);
+    }
 
-        return [
-            'BTC PRICE ALERT',
-            `Harga      : ${priceText}`,
-            `Perubahan  : ${sign}${absPercent}% (${direction})`,
-            `Waktu      : ${this.formatWib()}`
-        ].join('\n');
+    formatIdr(value: number): string {
+        const amount = new Intl.NumberFormat('id-ID', {
+            maximumFractionDigits: 0
+        }).format(value);
+        return `Rp${amount}`;
     }
 
     formatWib(): string {

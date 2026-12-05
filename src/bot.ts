@@ -25,6 +25,7 @@ import pendingActions from './utils/pendingActions';
 import intent from './utils/commandIntent';
 import linkChecker from './utils/linkChecker';
 import viewOnceCache from './utils/viewOnceCache';
+import mediaQueue from './utils/mediaQueue';
 
 // Commands
 import stickerCommand from './commands/sticker';
@@ -60,6 +61,14 @@ import notifCommand from './commands/notif';
 // Schedulers
 import matkulScheduler from './utils/matkulScheduler';
 
+// Command yang menjalankan proses media berat (yt-dlp/ffmpeg/download besar).
+// Semua command di sini masuk antrian global agar server tidak dibanjiri
+// proses bersamaan.
+const MEDIA_COMMANDS = new Set([
+    'yt', 'ytmp3', 'tomp3',
+    'fb', 'ig', 'tt', 'tiktok', 'th', 'threads', 'twitter', 'x',
+    's', 'stext', 'toimg', 'shows'
+]);
 
 class WABot {
     sock!: Sock;
@@ -1264,7 +1273,42 @@ class WABot {
                 const { module, method } = cmdConfig;
                 if (typeof module[method] === 'function') {
                     logger.info(`Menjalankan command ${this.prefix}${command} via ${module.constructor.name}.${method}`);
-                    await module[method](msg, this.sock, body);
+
+                    const runCommand = () => module[method](msg, this.sock, body);
+
+                    if (!MEDIA_COMMANDS.has(command)) {
+                        await runCommand();
+                    } else {
+                        try {
+                            await mediaQueue.run(command, runCommand, {
+                                onQueued: (position) => {
+                                    helpers.replyWithTyping(
+                                        this.sock,
+                                        msg,
+                                        `Server sedang memproses media lain. Permintaan /${command} masuk antrian (${position}). Mohon tunggu.`,
+                                        400
+                                    ).catch((error: any) => {
+                                        logger.warn(
+                                            `Gagal kirim notifikasi antrian /${command}:`,
+                                            error?.message || error
+                                        );
+                                    });
+                                }
+                            });
+                        } catch (error: any) {
+                            if (error?.code === 'MEDIA_QUEUE_FULL') {
+                                await helpers.reactError(this.sock, msg);
+                                await helpers.replyWithTyping(
+                                    this.sock,
+                                    msg,
+                                    'Antrian media sedang penuh. Coba lagi beberapa saat.',
+                                    600
+                                );
+                                return;
+                            }
+                            throw error;
+                        }
+                    }
                 } else {
                     logger.error(`Method ${method} not found in module for command ${command}`);
                 }

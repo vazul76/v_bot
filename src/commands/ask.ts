@@ -7,14 +7,16 @@ import config from '../config';
 
 const GEMINI_OPENAI_URL = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions';
 
-class AskCommand {    geminiModelCandidates: any;
+class AskCommand {
+    geminiModelCandidates: string[];
     groq: any;
-    groqModelCandidates: any;
+    groqModelCandidates: string[];
 
     constructor() {
-        this.groq = new Groq({
-            apiKey: config.groqApiKey ?? undefined
-        });
+        // Groq SDK melempar error kalau apiKey kosong, jadi hanya dibuat saat key tersedia.
+        this.groq = config.groqApiKey
+            ? new Groq({ apiKey: config.groqApiKey })
+            : null;
 
         // Gemini = provider utama. Urutan ini dipakai kalau satu model kena limit/503.
         this.geminiModelCandidates = [
@@ -79,6 +81,7 @@ class AskCommand {    geminiModelCandidates: any;
                 try {
                     const result = await this.callGemini(payload, model);
                     if (!hasContent(result)) throw new Error('respons kosong');
+                    logger.info(`AI provider: gemini/${model}`);
                     return result;
                 } catch (error: any) {
                     errors.push(`gemini/${model}: ${error.message}`);
@@ -90,6 +93,8 @@ class AskCommand {    geminiModelCandidates: any;
         }
 
         if (config.groqApiKey) {
+            if (!this.groq) throw new Error('GROQ_API_KEY tidak diset');
+
             for (const model of this.groqModelCandidates) {
                 try {
                     const result = await this.groq.chat.completions.create({
@@ -97,6 +102,7 @@ class AskCommand {    geminiModelCandidates: any;
                         model
                     });
                     if (!hasContent(result)) throw new Error('respons kosong');
+                    logger.info(`AI provider: groq/${model}`);
                     return result;
                 } catch (error: any) {
                     errors.push(`groq/${model}: ${error.message}`);
@@ -190,7 +196,7 @@ Aturan:
     async suggestBbmProvince(input: any, provinceListText: any) {
         if (!this.hasAiConfig()) return null;
 
-        const system = `Kamu adalah asisten bot WhatsApp untuk cek harga BBM Pertamina per provinsi.
+        const system = `Kamu adalah vazul bot untuk cek harga BBM Pertamina per provinsi.
 
 Daftar provinsi yang didukung (slug: nama):
 ${provinceListText}
@@ -236,7 +242,7 @@ Jika tidak yakin atau tidak ada yang cocok, balas:
     async answerCommandHelp(text: any, catalogText: any) {
         if (!this.hasAiConfig()) return null;
 
-        const system = `Kamu adalah asisten bot WhatsApp. Jawab pertanyaan user tentang cara memakai fitur bot berdasarkan daftar command berikut.
+        const system = `Kamu adalah vazul bot. Jawab pertanyaan user tentang cara memakai fitur bot berdasarkan daftar command berikut.
 
 Daftar command:
 ${catalogText}
@@ -271,7 +277,7 @@ Aturan:
                 catalogText = ''
             } = options;
 
-            if (!config.geminiApiKey && !config.groqApiKey) {
+            if (!this.hasAiConfig()) {
                 return helpers.replyWithTyping(sock, msg, 'API AI belum dikonfigurasi (GEMINI_API_KEY / GROQ_API_KEY).');
             }
 
